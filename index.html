@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIERA · Evaluación de capacitación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: field tool for a forestry safety course — plain, sturdy, readable outdoors
+   IDEA: a clipboard handed from worker to worker at the edge of the plantation
+   PICTURE: the working form itself: sessions, then one big step-by-step evaluation
+   COLOUR and TYPE: pine green field, white paper, safety-orange actions; Archivo
+   LAYOUT: one column, 860px max, large 52px touch targets for gloved hands */
+:root{color-scheme:light dark;--bg:light-dark(#FBFBFA,#021A33);--paper:light-dark(#ffffff,#08284a);--ink:light-dark(#042C53,#e8eef5);--mute:light-dark(#5b6b7c,#9fb0c3);--line:light-dark(#d6dde5,#1d3a5a);--pine:#021A33;--pine2:light-dark(#e8eef5,#0f3358);--act:#0C447C;--act2:#042C53;--ok:light-dark(#1d7a3c,#5fcf86);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button,input,select{font:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--pine);color:#fff;padding:18px 0 22px;border-bottom:3px solid #0C447C}
+.top .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:clamp(24px,4vw,34px);font-weight:800}
+.top p{margin:4px 0 0;color:#b9c8d9;font-size:14px}
+.brand img{display:block;height:clamp(36px,7vw,52px);width:auto;margin-bottom:6px}
+.slogan{text-align:center;color:var(--act);font-size:14px;padding:4px 0 28px;letter-spacing:.02em}.slogan:before{content:'';display:block;width:60px;margin:0 auto 10px;border-top:1px solid var(--act)}
+.tag{font-size:13px;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:999px}
+.status{display:none;background:#fff4e5;color:#6b3a00;border:1px solid #f0c48a;border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:15px}
+.status.on{display:block}
+</style>
+<header class="top"><div class="wrap">
+  <div><h1 class="brand"><img src="data:image/png;base64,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" alt="VIERA"></h1><p>Capacitaciones Lubayd SA · Sistema de gestión SST</p></div>
+  <span class="tag" id="who">Geanfranco Silva Viera · Ing. Tec. Prevencionista</span>
+</div></header>
+<div class="wrap"><div class="status" id="status"></div></div>
+
+<style>
+main{padding:22px 0 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin-bottom:18px}
+.card h2{font-size:22px;margin-bottom:12px}
+.muted{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+input,select{min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:16px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--act);border-color:var(--act);color:#fff}
+.btn.pri:hover{background:var(--act2)}
+.btn.big{min-height:60px;font-size:18px;padding:12px 24px}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ses{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.ses:first-of-type{border-top:0}
+.ses b{display:block;font-size:17px}
+.pill{flex:none;font-size:13px;background:var(--pine2);color:var(--ink);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--act)}
+.qbad{border-left:4px solid var(--bad);padding-left:12px}.qok h3{color:var(--mute)}.qok .opt{opacity:.65}
+.exp{background:light-dark(#fdecea,#3a1a18);color:var(--ink);border-radius:10px;padding:10px 12px;margin:8px 0 0;font-size:15px}
+.empty{padding:20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+</style>
+<main class="wrap" id="app"></main>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.sig{height:38px;max-width:120px;background:#fff;border-radius:6px;border:1px solid var(--line)}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+
+<style>
+.kiosk{max-width:760px;margin:0 auto}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps span.on{background:var(--act)}
+.q{padding:16px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q h3{font-size:18px;font-weight:600;margin-bottom:10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:52px;padding:10px 14px;margin:6px 0;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-size:16px;cursor:pointer}
+.opt .bx{flex:none;width:24px;height:24px;border:2px solid var(--mute);border-radius:5px;display:grid;place-items:center;font-weight:800}
+.opt.sel{border-color:var(--act);background:light-dark(#e8eef5,#0f3358)}
+.opt.sel .bx{border-color:var(--act);background:var(--act);color:#fff}
+.pad{position:relative;background:#fff;border:2px dashed #9aa79b;border-radius:12px;height:clamp(180px,32vh,260px);touch-action:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.pad .hint{position:absolute;left:16px;bottom:12px;color:#8a978b;font-size:14px;pointer-events:none}
+.pad .base{position:absolute;left:16px;right:16px;bottom:38px;border-top:1px solid #c5cec6}
+.decl{background:var(--pine2);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.big{font-size:clamp(40px,9vw,64px);font-weight:800;line-height:1}
+.center{text-align:center}
+.info{padding:14px 0;border-top:1px solid var(--line)}.info h3{font-size:18px;margin-bottom:8px}.info ul{margin:0;padding-left:22px}.info li{margin:7px 0;font-size:16px;line-height:1.45}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:10}
+.modal .card{width:min(560px,100%);margin:0;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#021A33;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:20;max-width:92vw}
+</style>
+<div class="slogan wrap">Gestión estratégica, operaciones seguras.</div>
+<div id="modal"></div><div id="toast"></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<script>
+{
+const TEMAS=[{"id": "01", "short": "Mantenimiento y EPP", "titulo": "Riesgos y medidas en tareas de Mantenimiento / Importancia del uso de los EPP definidos.", "temario": "Riesgos en el mantenimiento de maquinaria y equipos forestales (atrapamientos, golpes, cortes, quemaduras, proyección de partículas, caídas al subir o bajar de la máquina, contacto con aceites, combustibles y sistemas hidráulicos a presión) - Medidas: máquina detenida, motor apagado, llave retirada y señalizada, implementos apoyados en el suelo, tres puntos de apoyo, herramienta adecuada, orden y limpieza - EPP definidos por tarea: uso correcto, cuidado, inspección y reposición - Responsabilidades del trabajador.", "objetivo": "Que el personal identifique los riesgos de las tareas de mantenimiento, aplique las medidas preventivas y use correctamente los EPP definidos para cada tarea.", "horas": "2 horas", "preguntas": [{"q": "¿Qué se debe hacer antes de comenzar el mantenimiento de una máquina?", "o": ["Dejar el motor en marcha para probar", "Apagar el motor, retirar la llave y señalizar", "Solo avisarle a un compañero", "Trabajar rápido para no frenar la producción"], "c": 1, "e": "Pensá qué pasaría si alguien pone en marcha la máquina mientras tenés las manos adentro. ¿Qué opción asegura que nadie la pueda arrancar ni mover?"}, {"q": "¿Cuál es la forma segura de subir o bajar de la máquina?", "o": ["Saltando desde la cabina", "Agarrado solo de la puerta", "Con tres puntos de apoyo y de frente a la máquina", "Con las herramientas en la mano"], "c": 2, "e": "Muchas caídas pasan al subir o bajar de la máquina. ¿Qué forma te da más puntos de agarre y te deja ver dónde apoyás?"}, {"q": "Si durante el mantenimiento te falta la herramienta adecuada, ¿qué hacés?", "o": ["Pedir la herramienta adecuada y no improvisar con otra", "Usar cualquier herramienta que sirva", "Dejar el trabajo a medias sin avisar", "Usar las manos"], "c": 0, "e": "Improvisar es una de las causas más comunes de golpes y cortes. ¿Qué opción evita improvisar?"}, {"q": "Los EPP son la última barrera de protección y deben usarse aunque la tarea sea corta.", "o": ["Verdadero", "Falso"], "c": 0, "e": "Un accidente puede pasar en segundos. ¿El riesgo cambia porque la tarea dure poco?"}, {"q": "¿Qué EPP protege de la proyección de partículas al usar amoladora o martillo?", "o": ["Casco", "Guantes", "Protección auditiva", "Lentes de seguridad o protector facial"], "c": 3, "e": "Pensá qué parte del cuerpo queda expuesta a las chispas y esquirlas que salen disparadas, y qué EPP la cubre."}, {"q": "Si un EPP está roto o dañado, ¿qué se debe hacer?", "o": ["Seguir usándolo hasta terminar la tarea", "Avisar al supervisor y pedir su reposición antes de seguir", "Repararlo con cinta", "Trabajar sin EPP"], "c": 1, "e": "Un EPP dañado ya no protege como debe. ¿Qué opción hace que vuelvas a estar protegido antes de seguir?"}, {"q": "¿Qué riesgo existe al cambiar aceite o filtros con el motor recién apagado?", "o": ["Quemaduras por aceite o piezas calientes", "Caída de árboles", "Mordedura de ofidio", "Ninguno"], "c": 0, "e": "Con el motor recién apagado, ¿a qué temperatura están el aceite y las piezas?"}, {"q": "Se puede retirar una protección de la máquina y dejarla así después del mantenimiento si la máquina funciona igual.", "o": ["Verdadero", "Falso"], "c": 1, "e": "Las protecciones no están para que la máquina funcione, sino para cuidar a las personas. ¿Qué riesgo aparece si quedan afuera?"}]}, {"id": "02", "short": "Residuos y medio ambiente", "titulo": "Clasificación de Residuos / Cuidados del medio ambiente (agua, suelo, aire).", "temario": "Tipos de residuos en la operación forestal: domiciliarios (restos de comida, papel), reciclables (plásticos, cartón, metal) y peligrosos (aceites usados, filtros, trapos y absorbentes contaminados, envases de combustibles y lubricantes, baterías) - Clasificación en origen en recipientes identificados - Almacenamiento transitorio y retiro por gestor autorizado - Prohibido quemar o enterrar residuos - Prevención y respuesta ante derrames (bandejas, kit antiderrame) - Cuidado del agua, el suelo y el aire: carga de combustible lejos de cursos de agua, mantenimiento de motores, control de polvo y humo.", "objetivo": "Que el personal clasifique correctamente los residuos que genera y aplique buenas prácticas para prevenir la contaminación del agua, el suelo y el aire.", "horas": "1,5 horas", "preguntas": [{"q": "Un trapo con aceite usado es un residuo:", "o": ["Domiciliario común", "Peligroso", "Reciclable", "Orgánico"], "c": 1, "e": "Pensá qué pasa si ese aceite llega al suelo o al agua. ¿Qué tipo de residuo es algo que contamina así?"}, {"q": "¿Qué se debe hacer con los residuos que se generan en el monte?", "o": ["Quemarlos", "Enterrarlos", "Dejarlos donde se generan", "Clasificarlos en recipientes identificados y llevarlos al punto de acopio"], "c": 3, "e": "Quemar, enterrar o dejar tirado termina contaminando el aire, el suelo o el agua. ¿Qué opción no hace ninguna de esas tres cosas?"}, {"q": "Quemar residuos en el monte es una práctica segura y permitida.", "o": ["Verdadero", "Falso"], "c": 1, "e": "Pensá en el humo que se genera y en lo que puede provocar una chispa en el monte."}, {"q": "Ante un derrame de combustible o aceite en el suelo, lo primero es:", "o": ["Contenerlo con material absorbente del kit antiderrame y avisar al supervisor", "Lavarlo con agua", "Taparlo con tierra y seguir trabajando", "No hacer nada si es poco"], "c": 0, "e": "Lo primero ante un derrame es que no se siga extendiendo. ¿Qué opción lo frena y además da aviso?"}, {"q": "¿Dónde se debe cargar combustible a la maquinaria?", "o": ["Al lado de un arroyo o cañada", "En cualquier lugar", "Lejos de cursos de agua, sobre bandeja o superficie que contenga derrames", "Dentro de la cabina"], "c": 2, "e": "Si se cae un poco de combustible al cargar, ¿dónde hace menos daño y queda contenido?"}, {"q": "El aceite usado de la maquinaria se debe:", "o": ["Tirar al suelo", "Guardar en recipientes cerrados e identificados para su retiro por gestor autorizado", "Mezclar con agua", "Quemar"], "c": 1, "e": "El aceite usado es un residuo peligroso. ¿Qué opción lo mantiene contenido hasta que lo retire alguien habilitado?"}, {"q": "¿Qué acción ayuda a cuidar el aire?", "o": ["Mantener los motores en buen estado y no quemar residuos", "Dejar los motores en marcha sin necesidad", "Quemar plásticos", "Ninguna"], "c": 0, "e": "Pensá qué cosas largan humo y gases en el trabajo. ¿Qué opción los reduce?"}, {"q": "Los envases vacíos de combustibles y lubricantes se consideran residuos peligrosos.", "o": ["Verdadero", "Falso"], "c": 0, "e": "Un envase «vacío» de combustible o lubricante, ¿queda realmente limpio por dentro?"}]}, {"id": "03", "short": "Maquinarias y tareas manuales", "titulo": "Riesgos y Medidas en tareas con maquinarias y manuales.", "temario": "Tareas con maquinaria (harvester, forwarder, grúa de carga, camiones): atropellos, vuelcos, caída de rolos, golpes con la grúa - Zonas y distancias de seguridad, contacto visual o por radio con el operador, check list pre-uso, uso del cinturón, prohibido transportar personas - Tareas manuales y con motosierra: cortes, rebote, caída de árboles y ramas, golpes con herramientas, sobreesfuerzos y posturas, terreno irregular - Medidas: EPP anticorte, freno de cadena, arranque seguro, vía de escape, técnica correcta de levantamiento de cargas, pausas.", "objetivo": "Que el personal reconozca los riesgos de las tareas con maquinaria y manuales y aplique las medidas preventivas y distancias de seguridad establecidas.", "horas": "2 horas", "preguntas": [{"q": "Antes de acercarse a una máquina en funcionamiento (harvester, forwarder), se debe:", "o": ["Acercarse por detrás sin avisar", "Hacer contacto visual o por radio con el operador y esperar que detenga la operación", "Gritarle al operador", "Esperar al final del turno"], "c": 1, "e": "Desde la cabina hay puntos ciegos y mucho ruido. ¿Cómo te asegurás de que el operador sepa que estás ahí y frene?"}, {"q": "Está permitido transportar personas en la máquina fuera de la cabina o en la grúa.", "o": ["Verdadero", "Falso"], "c": 1, "e": "Fuera de la cabina no hay asiento, cinturón ni protección. ¿Qué le pasa a esa persona si la máquina frena o se mueve de golpe?"}, {"q": "Si un árbol queda enganchado (colgado) en otro, ¿qué hacés?", "o": ["Cortar el árbol que lo sostiene", "Trepar para soltarlo", "No trabajar debajo, señalizar la zona y avisar al supervisor para liberarlo con la máquina", "Seguir trabajando cerca hasta que caiga solo"], "c": 2, "e": "Un árbol enganchado puede caer en cualquier momento y sin aviso. ¿Qué opción te mantiene lejos y lo resuelve con un medio seguro?"}, {"q": "¿Qué EPP es obligatorio para operar la motosierra?", "o": ["Solo guantes", "Ropa común y lentes de sol", "Casco únicamente", "Casco con protector facial y auditivo, pantalón o perneras anticorte, guantes y botas de seguridad anticorte"], "c": 3, "e": "La motosierra puede alcanzar la cabeza, las manos, las piernas y los pies, y además hace mucho ruido. ¿Qué opción protege todo eso?"}, {"q": "Al voltear un árbol, el operario debe:", "o": ["Tener planificada y despejada una vía de escape en diagonal hacia atrás", "Quedarse detrás del árbol en línea recta", "Correr hacia adelante, en la dirección de caída", "No hace falta planificar nada"], "c": 0, "e": "Al caer, el tronco puede rebotar o patear hacia atrás. ¿Hacia dónde conviene alejarse, y en qué momento hay que tenerlo pensado?"}, {"q": "¿Qué se debe hacer antes de usar la motosierra al inicio de la jornada?", "o": ["Arrancarla y empezar a trabajar", "Revisar, chequear y ajustar la motosierra", "Solo cargarle combustible", "Nada"], "c": 1, "e": "Una cadena floja o un freno que no anda pueden causar un accidente. ¿Qué opción detecta esas fallas antes de empezar?"}, {"q": "Para levantar una carga manualmente se debe:", "o": ["Doblar la espalda con las piernas rectas", "Girar el tronco con la carga", "Flexionar las rodillas, mantener la espalda recta y la carga cerca del cuerpo", "Levantarla con un solo brazo"], "c": 2, "e": "La espalda no está hecha para levantar peso; las piernas sí. ¿Qué opción hace trabajar a las piernas?"}, {"q": "Durante la carga de rolos con grúa, nadie debe permanecer dentro del radio de acción de la grúa.", "o": ["Verdadero", "Falso"], "c": 0, "e": "Mientras se carga, un rolo puede soltarse y la grúa puede girar. ¿Es seguro estar cerca?"}]}, {"id": "04", "short": "Clases de fuego y extintores", "titulo": "Clases de fuegos y uso de extintores portátiles (Norma UNIT 607:2017).", "temario": "Triángulo y tetraedro del fuego - Clases de fuego (A, B, C, D, K) y agente extintor adecuado para cada una - Tipos de extintores (polvo químico ABC, CO2, agua, espuma) - Uso del extintor: retirar el seguro, apuntar a la base del fuego, presionar la palanca y barrer, con el viento a favor - Inspección visual según UNIT 607: manómetro en zona verde, precinto y seguro, tarjeta de control vigente, manguera, acceso libre y señalización - Mantenimiento y recarga por empresa habilitada - Práctica con fuego controlado.", "objetivo": "Que el personal reconozca las clases de fuego, seleccione el extintor adecuado, lo use correctamente y realice la inspección visual de los extintores.", "horas": "2 horas", "preguntas": [{"q": "Si detectás un principio de incendio, ¿qué es lo primero que tenés que hacer?", "o": ["Seguir trabajando", "Avisar a los compañeros y al supervisor, y evaluar si es seguro intentar apagarlo", "Salir corriendo sin avisar a nadie", "Esperar a que se apague solo"], "c": 1, "e": "Antes de actuar solo, pensá: ¿quién más tiene que saber que hay fuego? ¿Y cuándo es seguro intentar apagarlo?"}, {"q": "Antes de accionar el extintor se debe:", "o": ["Sacudirlo boca abajo", "Golpearlo contra el suelo", "Retirar el seguro rompiendo el precinto", "Sacarle la manguera"], "c": 2, "e": "El extintor tiene un mecanismo que impide que se dispare por accidente. ¿Qué hay que hacer con ese mecanismo para poder usarlo?"}, {"q": "¿Cuándo hay que dejar de combatir el fuego y retirarse?", "o": ["Cuando el fuego crece, se descontrola o pone en riesgo la vía de escape", "Nunca, hasta apagarlo del todo", "Cuando se termina el primer extintor, aunque haya otros a mano", "Cuando llega el supervisor"], "c": 0, "e": "Tu vida vale más que cualquier máquina o bien. ¿En qué situación seguir peleando con el fuego te pone en peligro?"}, {"q": "¿Hacia dónde se debe dirigir la descarga del extintor?", "o": ["A las llamas más altas", "Al humo", "Por encima del fuego", "A la base del fuego, con movimiento de barrido"], "c": 3, "e": "El fuego vive en lo que se está quemando, no en las llamas ni en el humo. ¿A dónde conviene apuntar?"}, {"q": "Al usar un extintor al aire libre hay que ubicarse con el viento a favor (de espaldas al viento).", "o": ["Verdadero", "Falso"], "c": 0, "e": "Pensá hacia dónde se van el humo y el polvo del extintor según de dónde venga el viento."}, {"q": "En la inspección visual del extintor, la aguja del manómetro debe estar en:", "o": ["La zona roja", "La zona verde", "Cero", "No importa dónde esté"], "c": 1, "e": "El manómetro muestra si el extintor tiene presión para funcionar. ¿Qué color se usa para indicar que algo está bien?"}, {"q": "¿A qué distancia conviene ubicarse para empezar la descarga del extintor?", "o": ["Pegado al fuego", "A 20 metros", "No importa la distancia", "Entre 2 y 3 metros, y avanzar a medida que el fuego se apaga"], "c": 3, "e": "Muy cerca te quemás; muy lejos el agente no llega. ¿Qué distancia equilibra las dos cosas?"}, {"q": "Un extintor usado, aunque sea parcialmente, se puede volver a colgar sin recargar.", "o": ["Verdadero", "Falso"], "c": 1, "e": "Cuando se usa un extintor, aunque sea un poco, pierde presión. ¿Va a funcionar bien la próxima vez que se necesite?"}]}];
+const INFO={"01":[{"h":"Riesgos del mantenimiento","p":["Atrapamientos con partes que se mueven.","Golpes y cortes con piezas y herramientas.","Quemaduras con aceite, piezas y escapes calientes.","Proyección de partículas al usar amoladora o martillo.","Caídas al subir o bajar de la máquina.","Contacto con aceites, combustibles y sistemas hidráulicos a presión."]},{"h":"Antes de empezar","p":["Máquina detenida y con los implementos apoyados en el suelo.","Motor apagado y llave retirada.","Máquina señalizada, para que nadie la ponga en marcha mientras trabajás.","Si vas a cambiar aceite o filtros, esperá a que el motor y el aceite se enfríen y usá guantes."]},{"h":"Durante y después del trabajo","p":["Subí y bajá con tres puntos de apoyo (dos manos y un pie, o dos pies y una mano), de frente a la máquina. Nunca saltes ni subas con herramientas en la mano.","Usá la herramienta adecuada. Si falta, pedila: no improvises con otra.","Mantené el orden y la limpieza.","Al terminar, volvé a colocar todas las protecciones de la máquina, aunque funcione sin ellas."]},{"h":"Equipos de protección personal (EPP)","p":["El EPP es la última barrera entre el riesgo y tu cuerpo. Se usa siempre, aunque la tarea dure poco.","Lentes de seguridad o protector facial: protegen ojos y cara de partículas y chispas.","Guantes: contra cortes, quemaduras y aceites.","Protección auditiva: contra el ruido.","Casco y calzado de seguridad: contra golpes y caídas de objetos.","Revisá tu EPP antes de usarlo. Si está roto o dañado, avisá al supervisor y pedí que lo cambien antes de seguir. No lo arregles con cinta."]}],"02":[{"h":"Tipos de residuos","p":["Domiciliarios: restos de comida, papel, servilletas.","Reciclables: plásticos, cartón y metal limpios.","Peligrosos: aceite usado, filtros, trapos y absorbentes con aceite o combustible, envases de combustibles y lubricantes, baterías.","Los envases de combustibles y lubricantes son peligrosos aunque parezcan vacíos, porque quedan restos del producto."]},{"h":"Qué hacer con los residuos","p":["Separalos donde se generan, en recipientes identificados, y llevalos al punto de acopio.","Los residuos peligrosos van en recipientes cerrados e identificados, hasta que los retire un gestor autorizado.","Nunca se queman: contaminan el aire y pueden iniciar un incendio forestal.","Nunca se entierran ni se dejan tirados.","El aceite usado nunca se tira al suelo ni se mezcla con agua."]},{"h":"Si hay un derrame","p":["Lo primero es contenerlo para que no se extienda, con el material absorbente del kit antiderrame.","Avisá al supervisor.","No lo laves con agua ni lo tapes con tierra, aunque sea poco.","El absorbente usado es un residuo peligroso."]},{"h":"Cuidado del agua, el suelo y el aire","p":["Cargá combustible lejos de arroyos y cañadas, sobre una bandeja o superficie que contenga lo que se derrame.","Mantené los motores en buen estado: largan menos humo.","No dejes motores en marcha sin necesidad.","Controlá el polvo en caminos y zonas de trabajo."]}],"03":[{"h":"Riesgos con maquinaria","p":["Harvester, forwarder, grúa de carga y camiones pueden causar atropellos, vuelcos, caída de rolos y golpes con la grúa.","Desde la cabina el operador tiene puntos ciegos y mucho ruido: puede no verte ni oírte."]},{"h":"Medidas con maquinaria","p":["Respetá las zonas y distancias de seguridad.","Antes de acercarte a una máquina en funcionamiento, hacé contacto visual o por radio con el operador y esperá a que detenga la operación.","Durante la carga de rolos, nadie puede estar dentro del radio de acción de la grúa.","Está prohibido transportar personas fuera de la cabina o en la grúa.","El operador hace el check list antes de usar la máquina y usa el cinturón."]},{"h":"Motosierra","p":["Riesgos: cortes, rebote de la espada, caída de árboles y ramas, ruido.","EPP obligatorio: casco con protector facial y auditivo, pantalón o perneras anticorte, guantes y botas de seguridad anticorte.","Al inicio de la jornada, revisá, chequeá y ajustá la motosierra: cadena, freno de cadena, protecciones y pérdidas.","Arrancá de forma segura, con el freno de cadena puesto."]},{"h":"Volteo de árboles","p":["Antes de cortar, planificá y despejá una vía de escape en diagonal hacia atrás, libre de obstáculos.","Al caer, el árbol puede rebotar o patear hacia atrás: nunca te quedes detrás en línea recta ni vayas hacia donde cae.","Si un árbol queda enganchado en otro: no trabajes debajo, no cortes el que lo sostiene y no trepes. Señalizá la zona y avisá al supervisor para liberarlo con la máquina."]},{"h":"Tareas manuales","p":["Para levantar una carga: flexioná las rodillas, mantené la espalda recta y la carga cerca del cuerpo, con las dos manos.","No gires el tronco con la carga: girá con los pies.","Si pesa mucho, pedí ayuda.","Hacé pausas y mirá dónde pisás en terreno irregular."]}],"04":[{"h":"El fuego","p":["Para que haya fuego hacen falta combustible, oxígeno (aire) y calor: es el triángulo del fuego. Con la reacción en cadena se forma el tetraedro del fuego.","Si se quita uno de esos elementos, el fuego se apaga."]},{"h":"Clases de fuego","p":["Clase A: sólidos (madera, papel, pasto). Se apaga con agua o polvo químico ABC.","Clase B: líquidos inflamables (combustible, aceite). Polvo ABC, CO2 o espuma. Nunca agua.","Clase C: equipos eléctricos con tensión. Polvo ABC o CO2. Nunca agua.","Clase D: metales. Clase K: aceites de cocina."]},{"h":"Ante un principio de incendio","p":["Primero avisá a tus compañeros y al supervisor.","Solo intentá apagarlo si es chico y podés hacerlo sin ponerte en riesgo.","Si el fuego crece, se descontrola o te puede cortar la salida, retirate. Tu vida vale más que cualquier bien."]},{"h":"Cómo usar el extintor","p":["1. Retirá el seguro rompiendo el precinto.","2. Ubicate a 2 o 3 metros del fuego y andá avanzando a medida que se apaga.","3. Al aire libre, ponete con el viento a favor (de espaldas al viento).","4. Apuntá a la base del fuego.","5. Presioná la palanca y mové la descarga de lado a lado, como barriendo."]},{"h":"Inspección del extintor (UNIT 607)","p":["La aguja del manómetro tiene que estar en la zona verde.","Precinto y seguro colocados.","Tarjeta de control vigente.","Manguera en buen estado.","Acceso libre y señalizado.","Un extintor usado, aunque sea un poco, se manda a recargar antes de volver a colgarlo. La recarga la hace una empresa habilitada."]}]};
+const LOGO='data:image/jpeg;base64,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';
+const INSTR={nombre:'Geanfranco Silva Viera',titulo:'Ing. Tec. Prevencionista'};
+let db=null,dl=null,sesiones=[],parts=[],cfg={},loaded=false;
+let view='home',curId=null,K=null,unlocked=false,cfgOk=false,local=false;
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lubayd-pin:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isSig=s=>typeof s==='string'&&s.startsWith('data:image/png;base64,');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtF=s=>{if(!s)return'';const p=String(s).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:String(s)};
+const tema=id=>TEMAS.find(t=>t.id===id)||TEMAS[0];
+let VN=null,VLP=null;
+const vlogo=async()=>null;
+function vfoot(doc){if(VN)doc.addImage(VN,'PNG',20,283.5,24,6.06);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(4,44,83);doc.text('Geanfranco Silva Viera · Ing. Tec. Prevencionista',VN?47:20,288);doc.setTextColor(0,0,0)}
+const FECHA_TEMA={'01':'2026-11-14','02':'2026-11-14'};
+const fechaT=(s,id)=>FECHA_TEMA[id]||s.fecha;
+const aprob=(p,t)=>p/t>=0.85;
+const safe=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
+const status=m=>{const e=$('#status');e.textContent=m||'';e.classList.toggle('on',!!m)};
+const toast=m=>{const t=$('#toast');t.innerHTML=`<div class="toast">${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3500)};
+const ses=()=>sesiones.find(s=>s.id===curId);
+const temasOf=s=>Array.isArray(s&&s.temas)&&s.temas.length?s.temas:[(s&&s.tema)||TEMAS[0].id];
+const horasOf=(s,id)=>(s.horas&&typeof s.horas==='object'?s.horas[id]:(typeof s.horas==='string'?s.horas:''))||tema(id).horas;
+const temaOf=p=>p.tema||temasOf(sesiones.find(x=>x.id===p.sesionId))[0];
+const partsOf=(id,tid)=>parts.filter(p=>p.sesionId===id&&(tid==null||temaOf(p)===tid)).sort((a,b)=>(a.ts||0)-(b.ts||0));
+const workers=id=>[...new Set(partsOf(id).map(p=>String(p.ci).replace(/\D/g,'')||p.nombre))];
+
+/* ---------- modal helpers ---------- */
+function ask(msg,ok='Confirmar',danger){return new Promise(r=>{
+  $('#modal').innerHTML=`<div class="modal"><div class="card"><h2>${esc(msg)}</h2><div class="row" style="margin-top:16px"><button class="btn ${danger?'danger':'pri'}" id="mOk">${esc(ok)}</button><button class="btn ghost" id="mNo">Cancelar</button></div></div></div>`;
+  $('#mOk').onclick=()=>{$('#modal').innerHTML='';r(true)};$('#mNo').onclick=()=>{$('#modal').innerHTML='';r(false)};});}
+
+/* ---------- instructor PIN ---------- */
+function pinModal(nuevo){return new Promise(r=>{
+  const set=nuevo||!cfg.pin;
+  $('#modal').innerHTML=`<div class="modal"><form class="card" id="fPin"><h2>${set?(nuevo&&cfg.pin?'Nuevo PIN del instructor':'Creá el PIN del instructor'):'PIN del instructor'}</h2><p class="muted">${set?'De 4 a 8 números. Se va a pedir cada vez que entres al panel.':'Ingresá tu PIN para entrar al panel.'}</p>
+    <label class="f">PIN<input id="pA" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required></label>
+    ${set?`<label class="f" style="margin-top:10px">Repetí el PIN<input id="pB" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required></label>`:''}
+    <p class="muted" id="pW" style="color:var(--bad)"></p>
+    <div class="row"><button class="btn pri" type="submit">${set?'Guardar':'Entrar'}</button><button class="btn ghost" type="button" id="pX">Cancelar</button></div></form></div>`;
+  const close=v=>{$('#modal').innerHTML='';r(v)};
+  $('#pX').onclick=()=>close(false);$('#pA').focus();
+  $('#fPin').onsubmit=async e=>{e.preventDefault();const a=$('#pA').value.trim(),w=$('#pW');
+    if(!/^\d{4,8}$/.test(a)){w.textContent='El PIN tiene que ser de 4 a 8 números.';return}
+    if(set){if(a!==$('#pB').value.trim()){w.textContent='Los dos PIN no coinciden.';return}
+      if(!db){w.textContent='Abrí la app desde claude.ai para guardar el PIN.';return}
+      try{await db.doc('config/instructor').set({...cfg,pin:await sha(a)});close(true)}catch(err){w.textContent='No se pudo guardar el PIN.'}}
+    else if(await sha(a)===cfg.pin)close(true);
+    else{w.textContent='PIN incorrecto.';$('#pA').value='';$('#pA').focus()}};
+});}
+
+/* ---------- signature pad ---------- */
+function makePad(host){
+  const c=host.querySelector('canvas'),ctx=c.getContext('2d');let drawing=false,empty=true,last=null;
+  const size=()=>{const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;const img=empty?null:c.toDataURL();c.width=r.width*d;c.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';if(img){const i=new Image();i.onload=()=>ctx.drawImage(i,0,0,r.width,r.height);i.src=img}};
+  size();const ro=new ResizeObserver(size);ro.observe(c);
+  const pt=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  c.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last.x,last.y,1.2,0,7);ctx.fillStyle='#111';ctx.fill();empty=false;host.querySelector('.hint').style.display='none';host.dispatchEvent(new Event('change'))});
+  c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+  const up=()=>{drawing=false};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  return{empty:()=>empty,clear(){ctx.clearRect(0,0,c.width,c.height);empty=true;host.querySelector('.hint').style.display='';host.dispatchEvent(new Event('change'))},
+    data(){const o=document.createElement('canvas');o.width=540;o.height=180;const x=o.getContext('2d');x.drawImage(c,0,0,540,180);return o.toDataURL('image/png')},stop(){ro.disconnect()}};
+}
+const padHTML=hint=>`<div class="pad"><canvas></canvas><div class="base"></div><div class="hint">${esc(hint)}</div></div>`;
+
+/* ---------- render ---------- */
+function render(){
+  if(view==='kiosk')return;
+  const app=$('#app');
+  if(!loaded){app.innerHTML=`<div class="card"><p class="muted">Cargando capacitaciones…</p></div>`;return}
+  if((view==='admin'||view==='sesion')&&!unlocked)view='home';
+  if(view==='sesion'){if(ses())return renderSes(app);app.innerHTML=`<div class="card"><p class="muted">Abriendo la capacitación…</p><button class="btn ghost sm" id="bBack">← Capacitaciones</button></div>`;$('#bBack').onclick=()=>{view='admin';render()};return}
+  if(view==='admin')return renderAdmin(app);
+  view='home';unlocked=false;renderStart(app);
+}
+function renderStart(app){
+  const hoy=today(),s=sesiones.filter(x=>x.fecha===hoy).sort((a,b)=>(b.ts||0)-(a.ts||0))[0],tm=s?temasOf(s):TEMAS.map(t=>t.id);
+  app.innerHTML=`<section class="card center" style="padding-block:44px">
+    <h2 style="font-size:clamp(26px,5vw,34px)">Evaluación de capacitación</h2>
+    <p class="muted" style="margin:12px 0 28px">${esc(fmtF(hoy))} · ${tm.length} ${tm.length===1?'tema':'temas'}: ${tm.map(id=>esc(tema(id).short)).join(', ')}</p>
+    <button class="btn pri big" id="bGo" style="min-width:min(100%,340px)">Comenzar evaluación →</button>
+    ${local?'<p class="muted" style="margin:18px 0 0">Al terminar descargás tus evaluaciones firmadas y se las mandás al instructor.</p>':''}
+  </section>
+  ${local?'':'<div class="center" style="margin-top:40px"><button class="btn ghost sm" id="bAdm">Instructor</button></div>'}`;
+  $('#bGo').onclick=async()=>{const b=$('#bGo');let id=s&&s.id;
+    if(!id&&local){id='local';sesiones.push({id,temas:tm,horas:{},fecha:hoy,lugar:'',ts:Date.now()})}
+    if(!id){if(!db){toast('Abrí la app desde claude.ai con la cuenta del instructor.');return}
+      b.disabled=true;const d={temas:tm,horas:Object.fromEntries(tm.map(x=>[x,tema(x).horas])),fecha:hoy,lugar:'',ts:Date.now()};
+      try{const ref=db.collection('sesiones').doc();await ref.set(d);id=ref.id;if(!sesiones.some(x=>x.id===id))sesiones.push({id,...d})}catch(e){b.disabled=false;toast('No se pudo empezar ('+(e.code||'error')+')');return}}
+    startKiosk(id,null,'home')};
+  if($('#bAdm'))$('#bAdm').onclick=async()=>{if(!cfgOk){toast('Cargando datos… probá de nuevo en unos segundos.');return}
+    if(await pinModal()){unlocked=true;view='admin';render();scrollTo(0,0)}};
+}
+function renderAdmin(app){
+  const list=[...sesiones].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.ts||0)-(a.ts||0));
+  app.innerHTML=`
+  <div class="row" style="margin-bottom:12px"><button class="btn ghost sm" id="bHome">← Pantalla del operario</button></div>
+  <section class="card">
+    <h2>Nueva jornada de capacitación</h2>
+    <p class="muted" style="margin:0 0 10px">Si no creás una, al tocar «Comenzar evaluación» se crea sola la jornada de hoy con los ${TEMAS.length} temas.</p>
+    <form id="fNew">
+      <p class="muted" style="margin:0 0 8px">Capacitaciones de la jornada (el trabajador las hace en este orden, una tras otra):</p>
+      ${TEMAS.map(t=>`<label class="chk"><input type="checkbox" name="tm" value="${t.id}" checked><span><b>${esc(t.id)}</b> ${esc(t.titulo)} <span class="muted">· ${esc(t.horas)}</span></span></label>`).join('')}
+      <div class="grid" style="margin-top:12px">
+        <label class="f">Fecha<input type="date" id="nFecha" value="${today()}" required></label>
+        <label class="f">Lugar / frente<input id="nLugar" placeholder="Ej.: predio, campamento"></label>
+      </div>
+      <p class="muted" id="nW" style="color:var(--bad)"></p>
+      <button class="btn pri big" type="submit">Crear y empezar</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Jornadas realizadas</h2>
+    ${list.length?`<div class="row" style="margin-bottom:8px"><button class="btn sm pri" id="bZipAll">Descargar carpeta de la app (.zip): una carpeta por trabajador</button><button class="btn sm" id="bXlsAll">Registro en Excel (.xlsx)</button></div>`:''}
+    ${list.length?list.map(s=>{const n=workers(s.id).length,tm=temasOf(s);return`<div class="ses" data-open="${esc(s.id)}" role="button" tabindex="0"><div><b>${esc(fmtF(s.fecha))}${s.lugar?' · '+esc(s.lugar):''}</b><span class="muted">${tm.length===1?esc(tema(tm[0]).short):tm.length+' capacitaciones: '+tm.map(id=>esc(tema(id).short)).join(', ')}</span></div><span class="pill">${n} ${n===1?'trabajador':'trabajadores'}</span></div>`}).join(''):`<div class="empty">Todavía no hay jornadas. Creá la primera arriba.</div>`}
+  </section>
+  <section class="card">
+    <h2>Mi firma de instructor</h2>
+    <div class="row">${isSig(cfg.firma)?`<img class="sig" alt="Firma del instructor" src="${cfg.firma}">`:`<span class="muted">Sin firma cargada: se imprime en blanco para firmar a mano.</span>`}<button class="btn" id="bFirmaI">${isSig(cfg.firma)?'Cambiar firma':'Cargar firma'}</button><button class="btn" id="bPin">Cambiar PIN</button></div>
+    <p class="muted" style="margin:12px 0 0">Los datos (nombres, cédulas y firmas) quedan guardados en tu cuenta. Solo vos podés verlos y descargarlos.</p>
+  </section>`;
+  $('#fNew').onsubmit=async e=>{e.preventDefault();
+    const tm=[...document.querySelectorAll('input[name=tm]:checked')].map(i=>i.value);
+    if(!tm.length){$('#nW').textContent='Elegí al menos una capacitación.';return}
+    const d={temas:tm,horas:Object.fromEntries(tm.map(id=>[id,tema(id).horas])),fecha:$('#nFecha').value||today(),lugar:$('#nLugar').value.trim(),ts:Date.now()};
+    try{const ref=db.collection('sesiones').doc();await ref.set(d);curId=ref.id;view='sesion';render()}catch(err){toast('No se pudo guardar ('+(err.code||'error')+')')}};
+  app.querySelectorAll('[data-open]').forEach(el=>{const go=()=>{curId=el.dataset.open;view='sesion';render();scrollTo(0,0)};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
+  $('#bFirmaI').onclick=firmaInstructor;
+  $('#bPin').onclick=async()=>{if(await pinModal(true))toast('PIN actualizado')};
+  $('#bHome').onclick=()=>{view='home';render();scrollTo(0,0)};
+  const z=$('#bZipAll');if(z)z.onclick=()=>exportZip(list,z);const x=$('#bXlsAll');if(x)x.onclick=()=>exportXlsx(list,x);
+}
+function renderSes(app){
+  const s=ses(),tm=temasOf(s),ws=workers(s.id);
+  app.innerHTML=`
+  <div class="row" style="margin-bottom:12px"><button class="btn ghost sm" id="bBack">← Panel del instructor</button></div>
+  <section class="card">
+    <span class="pill">${esc(fmtF(s.fecha))}${s.lugar?' · '+esc(s.lugar):''}</span>
+    <h2 style="margin-top:10px">Jornada de capacitación · ${tm.length} ${tm.length===1?'tema':'temas'}</h2>
+    <p class="muted" style="margin:0 0 16px">${ws.length} ${ws.length===1?'trabajador':'trabajadores'} · ${tm.map((id,i)=>`${i+1}) ${esc(tema(id).short)}`).join(' · ')}</p>
+    <button class="btn pri big" id="bStart">Pasar a un trabajador →</button>
+    <p class="muted" style="margin:8px 0 0">Carga sus datos una sola vez y hace ${tm.length===1?'la evaluación':'las '+tm.length+' evaluaciones seguidas'}, firmando al final de cada una.</p>
+    <div class="row" style="margin-top:16px"><button class="btn sm pri" id="bZipS">Carpeta por trabajador (.zip)</button><button class="btn sm" id="bXlsS">Registro en Excel (.xlsx)</button><button class="btn sm" data-dl="jor-pdf" data-t="">PDF de toda la jornada (asistencias + evaluaciones)</button></div>
+  </section>
+  ${tm.map((id,ix)=>{const t=tema(id),ps=partsOf(s.id,id),ap=ps.filter(p=>p.aprobado).length;return`
+  <section class="card">
+    <span class="pill">Tema ${esc(t.id)} · ${esc(horasOf(s,id))}</span>
+    <h2 style="margin-top:10px">${esc(t.titulo)}</h2>
+    <p class="muted" style="margin:0 0 12px">${ps.length} evaluados · ${ap} aprobados</p>
+    <div class="row"><b style="min-width:170px">Asistencia (Reg045)</b><button class="btn sm" data-dl="045-pdf" data-t="${id}">PDF</button><button class="btn sm" data-dl="045-doc" data-t="${id}">Word</button></div>
+    <div class="row" style="margin-top:8px"><b style="min-width:170px">Evaluaciones (Reg072)</b><button class="btn sm" data-dl="072-pdf" data-t="${id}">PDF, todas</button><button class="btn sm" data-dl="072-doc" data-t="${id}">Word, todas</button><button class="btn sm" data-dl="all-pdf" data-t="${id}">PDF asistencia + evaluaciones</button></div>
+    ${ps.length?`<table class="stack" style="margin-top:14px"><thead><tr><th>Nombre</th><th>CI</th><th>Empresa</th><th>Puntaje</th><th>Firma</th><th>Documentos</th></tr></thead><tbody>
+    ${ps.map(p=>`<tr><td>${esc(p.nombre)}</td><td>${esc(p.ci)}</td><td>${esc(p.empresa)}</td><td class="n"><span class="${p.aprobado?'ok':'bad'}">${esc(p.puntaje)}/${esc(p.total)} ${p.aprobado?'Aprobado':'No aprobado'}</span>${p.primer!=null&&p.primer<p.total?`<br><span class="muted">1er intento ${esc(p.primer)}/${esc(p.total)}</span>`:''}</td><td>${isSig(p.firma)?`<img class="sig" alt="Firma" src="${p.firma}">`:''}</td>
+    <td><div class="acts"><button class="btn sm" data-p="pdf" data-id="${esc(p.id)}">PDF</button><button class="btn sm" data-p="doc" data-id="${esc(p.id)}">Word</button><button class="btn sm" data-p="edit" data-id="${esc(p.id)}">Corregir datos</button><button class="btn sm" data-p="redo" data-id="${esc(p.id)}">Repetir</button><button class="btn sm danger" data-p="del" data-id="${esc(p.id)}">Borrar</button></div></td></tr>`).join('')}
+    </tbody></table>`:`<div class="empty" style="margin-top:14px">Nadie completó esta evaluación todavía.</div>`}
+  </section>`}).join('')}
+  <div class="row"><button class="btn danger" id="bDelS">Eliminar esta jornada</button></div>`;
+  $('#bBack').onclick=()=>{view='admin';render()};
+  $('#bStart').onclick=()=>startKiosk(s.id);
+  $('#bZipS').onclick=()=>exportZip([s],$('#bZipS'));$('#bXlsS').onclick=()=>exportXlsx([s],$('#bXlsS'));
+  app.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>doDownload(b.dataset.dl,s,b.dataset.t,b));
+  const all=partsOf(s.id);
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>rowAct(b.dataset.p,all.find(p=>p.id===b.dataset.id),s,b));
+  $('#bDelS').onclick=async()=>{if(!await ask(`¿Eliminar la jornada y las ${all.length} evaluaciones guardadas? No se puede deshacer.`,'Eliminar',true))return;
+    try{for(const p of all)await db.doc('participantes/'+p.id).delete();await db.doc('sesiones/'+s.id).delete();view='admin';render()}catch(e){toast('No se pudo eliminar')}};
+}
+async function rowAct(a,p,s,btn){
+  if(!p)return;const tid=temaOf(p);
+  if(a==='pdf')return doDownload('one-pdf',s,tid,btn,[p]);
+  if(a==='doc')return doDownload('one-doc',s,tid,btn,[p]);
+  if(a==='redo')return startKiosk(s.id,p);
+  if(a==='del'){if(await ask(`¿Borrar la evaluación y la firma de ${p.nombre}?`,'Borrar',true)){try{await db.doc('participantes/'+p.id).delete()}catch(e){toast('No se pudo borrar')}}return}
+  if(a==='edit'){
+    $('#modal').innerHTML=`<div class="modal"><form class="card" id="fEd"><h2>Corregir datos</h2><div class="grid">
+      <label class="f">Nombre y apellido<input id="eN" required value="${esc(p.nombre)}"></label>
+      <label class="f">Documento (CI)<input id="eC" required value="${esc(p.ci)}"></label>
+      <label class="f">Empresa<input id="eE" required value="${esc(p.empresa)}"></label></div>
+      <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Guardar</button><button class="btn ghost" type="button" id="eX">Cancelar</button></div></form></div>`;
+    $('#eX').onclick=()=>$('#modal').innerHTML='';
+    $('#fEd').onsubmit=async e=>{e.preventDefault();try{await db.doc('participantes/'+p.id).update({nombre:$('#eN').value.trim(),ci:$('#eC').value.trim(),empresa:$('#eE').value.trim()});$('#modal').innerHTML=''}catch(err){toast('No se pudo guardar')}};
+  }
+}
+function firmaInstructor(){
+  $('#modal').innerHTML=`<div class="modal"><div class="card"><h2>Firma del instructor</h2><p class="muted">${esc(INSTR.nombre)} · ${esc(INSTR.titulo)}</p>${padHTML('Firmá con el dedo')}<div class="row" style="margin-top:14px"><button class="btn pri" id="fiOk" disabled>Guardar firma</button><button class="btn" id="fiCl">Borrar</button><button class="btn ghost" id="fiX">Cancelar</button></div></div></div>`;
+  const host=$('#modal .pad'),pad=makePad(host);host.addEventListener('change',()=>$('#fiOk').disabled=pad.empty());
+  const close=()=>{pad.stop();$('#modal').innerHTML=''};
+  $('#fiCl').onclick=()=>pad.clear();$('#fiX').onclick=close;
+  $('#fiOk').onclick=async()=>{try{await db.doc('config/instructor').set({...cfg,firma:pad.data(),ts:Date.now()});close();toast('Firma guardada')}catch(e){toast('No se pudo guardar la firma')}};
+}
+
+/* ---------- kiosk (worker flow) ---------- */
+function startKiosk(sid,redo,from){
+  const s=sesiones.find(x=>x.id===sid);if(!s)return;
+  const queue=redo?[temaOf(redo)]:temasOf(s);
+  K={sid,queue,qi:0,step:'datos',nombre:redo?.nombre||'',ci:redo?.ci||'',empresa:redo?.empresa||'Lubayd SA',resp:Array(tema(queue[0]).preguntas.length).fill(-1),redo:redo?.id||null,from:from||'home',done:[],checked:false,bad:[],primer:null,intentos:0};
+  view='kiosk';kRender();scrollTo(0,0);
+}
+async function kExit(){if(K&&local&&K.step==='listo'&&!await ask('¿Ya descargaste tus evaluaciones? Si salís, no se pueden recuperar.','Salir'))return;if(K&&K.step!=='listo'&&!await ask(K.done.length?'¿Salir? Las evaluaciones ya firmadas quedan guardadas; la que está en curso no.':'¿Salir? Lo que cargó este trabajador no se guarda.','Salir'))return;view='home';K=null;render();scrollTo(0,0)}
+function kRender(){
+  const s=sesiones.find(x=>x.id===K.sid)||{},tid=K.queue[K.qi],t=tema(tid),n=K.queue.length,app=$('#app');
+  const total=1+2*n,idx=K.step==='datos'?0:K.step==='listo'?total:1+2*K.qi+(K.step==='firma'?1:0);
+  const lab=K.step==='datos'?'Tus datos':K.step==='listo'?'Terminado':`Capacitación ${K.qi+1} de ${n} · ${t.short}`;
+  const head=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="pill">${esc(lab)}</span><button class="btn ghost sm" id="kX">${K.step==='listo'?(K.from==='home'?'Terminar':'Volver al instructor'):'Salir'}</button></div><div class="steps">${Array.from({length:total},(_,i)=>`<span class="${i<idx||(i===idx&&K.step!=='listo')?'on':''}"></span>`).join('')}</div>`;
+  if(K.step==='datos'){
+    app.innerHTML=`<div class="kiosk">${head}<form class="card" id="kF"><h2>Tus datos</h2><p class="muted">Los cargás una sola vez. Después, por cada tema, leés la información, respondés la evaluación y firmás.</p><div class="grid">
+      <label class="f" style="grid-column:1/-1">Nombre completo<input id="kN" autocomplete="off" required value="${esc(K.nombre)}"></label>
+      <label class="f">Cédula de identidad<input id="kC" inputmode="numeric" autocomplete="off" required value="${esc(K.ci)}"></label>
+      <label class="f">Empresa<input id="kE" required value="${esc(K.empresa)}"></label></div>
+      <p class="muted" id="kW" style="color:var(--bad)"></p>
+      <button class="btn pri big" type="submit">Empezar →</button></form></div>`;
+    $('#kF').onsubmit=e=>{e.preventDefault();K.nombre=$('#kN').value.trim();K.ci=$('#kC').value.trim();K.empresa=$('#kE').value.trim();
+      if(K.nombre.split(/\s+/).length<2&&!K.warnN){K.warnN=1;$('#kW').textContent='Escribí nombre y apellido completos. Si ya está bien, tocá de nuevo el botón.';return}
+      const dup=partsOf(K.sid).find(p=>p.id!==K.redo&&p.ci.replace(/\D/g,'')===K.ci.replace(/\D/g,''));
+      if(dup&&!K.warned){K.warned=1;$('#kW').textContent=`Ya hay evaluaciones con esta cédula (${dup.nombre}). Si es otra persona, revisá el número; si querés seguir igual, tocá de nuevo el botón.`;return}
+      K.step=K.resp.some(r=>r>=0)?'eval':'leer';kRender();scrollTo(0,0)};
+    $('#kN').focus();
+  }else if(K.step==='leer'){
+    const inf=INFO[tid]||[];
+    app.innerHTML=`<div class="kiosk">${head}<section class="card">${K.flash?`<p class="decl">✓ ${esc(K.flash)}</p>`:''}<span class="pill">📖 Leé antes de responder</span><h2 style="margin-top:10px">${esc(t.titulo)}</h2>
+      <p class="muted">Leé con atención. Después vas a responder ${t.preguntas.length} preguntas sobre esto.</p>
+      ${inf.map(b=>`<div class="info"><h3>${esc(b.h)}</h3><ul>${b.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+      <button class="btn pri big" id="kGoEval" style="margin-top:10px">Ya leí, empezar evaluación →</button></section></div>`;
+    K.flash='';
+    $('#kGoEval').onclick=()=>{K.step='eval';kRender();scrollTo(0,0)};
+  }else if(K.step==='eval'){
+    const tot=t.preguntas.length,ok=i=>K.resp[i]===t.preguntas[i].c;
+    app.innerHTML=`<div class="kiosk">${head}<section class="card"><div class="row" style="justify-content:flex-end;margin-bottom:6px"><button type="button" class="btn ghost sm" id="kLeer">📖 Volver a leer la información</button></div><h2>${esc(t.titulo)}</h2>
+      <p class="${K.checked?'exp':'muted'}">${K.checked?`Acertaste ${K.score} de ${tot}. Corregí las preguntas marcadas en rojo: abajo de cada una tenés una pista para pensar la respuesta correcta.`:'Marcá una sola respuesta en cada pregunta. Al terminar vas a ver en qué te equivocaste, para corregirlo hasta llegar al 100 %.'}</p>
+      ${t.preguntas.map((q,i)=>{const lock=K.checked&&ok(i),bad=K.checked&&K.bad.includes(i);return`<div class="q${lock?' qok':''}${bad?' qbad':''}" id="q${i}"><h3>${i+1}) ${esc(q.q)}${lock?' <span class="ok">✓ Correcta</span>':''}</h3>${q.o.map((o,j)=>`<button type="button" class="opt ${K.resp[i]===j?'sel':''}" data-q="${i}" data-o="${j}"${lock?' disabled':''}><span class="bx">${K.resp[i]===j?'X':''}</span>${esc(o)}</button>`).join('')}${bad?`<p class="exp"><b>Pista:</b> ${esc(q.e||'')}</p>`:''}</div>`}).join('')}
+      <p class="muted" id="kLeft"></p><button class="btn pri big" id="kNext">${K.checked?'Volver a revisar':'Revisar respuestas'}</button></section></div>`;
+    K.flash='';
+    $('#kLeer').onclick=()=>{K.step='leer';kRender();scrollTo(0,0)};
+    const upd=()=>{const left=K.resp.filter(r=>r<0).length;$('#kLeft').textContent=left?`Faltan ${left} ${left===1?'pregunta':'preguntas'}.`:'';$('#kNext').disabled=left>0};upd();
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.q,j=+b.dataset.o;K.resp[i]=j;
+      b.parentElement.querySelectorAll('.opt').forEach(x=>{const on=+x.dataset.o===j;x.classList.toggle('sel',on);x.querySelector('.bx').textContent=on?'X':''});upd()});
+    $('#kNext').onclick=()=>{const bad=t.preguntas.map((q,i)=>ok(i)?-1:i).filter(i=>i>=0),score=tot-bad.length;
+      if(K.primer==null)K.primer=score;K.intentos=(K.intentos||0)+1;
+      if(!bad.length){K.step='firma';kRender();scrollTo(0,0);return}
+      K.checked=true;K.bad=bad;K.score=score;kRender();const el=document.getElementById('q'+bad[0]);if(el)el.scrollIntoView({block:'start'})};
+  }else if(K.step==='firma'){
+    app.innerHTML=`<div class="kiosk">${head}<section class="card"><h2>Firmar asistencia y evaluación</h2>
+      <p class="decl"><b class="ok">✓ ${t.preguntas.length} de ${t.preguntas.length} correctas.</b>${K.primer!=null&&K.primer<t.preguntas.length?` En el primer intento tuviste ${K.primer}; corregiste el resto con las pistas.`:''}</p>
+      <div class="decl"><b>Verificá tus datos:</b> que tu nombre y cédula estén bien escritos.<div style="margin-top:8px;font-size:17px">Nombre: <b>${esc(K.nombre)}</b><br>Cédula: <b>${esc(K.ci)}</b></div>${K.done.length?'':'<button type="button" class="btn sm" id="kDatos" style="margin-top:10px">Corregir mis datos</button>'}</div>
+      ${padHTML('Firmá acá con el dedo')}
+      <div class="row" style="margin-top:14px"><button class="btn pri big" id="kSave" disabled>${K.qi<n-1?'Firmar y seguir →':'Firmar y finalizar'}</button><button class="btn" id="kCl">Borrar firma</button><button class="btn ghost" id="kBack">← Revisar respuestas</button></div>
+      <p class="muted">Esta firma va en el registro de asistencia (Reg045) y en la evaluación (Reg072) de esta capacitación.</p></section></div>`;
+    const host=$('.pad'),pad=makePad(host);host.addEventListener('change',()=>$('#kSave').disabled=pad.empty());
+    $('#kCl').onclick=()=>pad.clear();$('#kBack').onclick=()=>{pad.stop();K.step='eval';kRender()};
+    if($('#kDatos'))$('#kDatos').onclick=()=>{pad.stop();K.step='datos';kRender();scrollTo(0,0)};
+    $('#kSave').onclick=async()=>{const b=$('#kSave');b.disabled=true;b.textContent='Guardando…';
+      const pts=t.preguntas.reduce((a,q,i)=>a+(K.resp[i]===q.c?1:0),0),tot=t.preguntas.length;
+      const d={sesionId:K.sid,tema:tid,nombre:K.nombre,ci:K.ci,empresa:K.empresa,resp:K.resp,puntaje:pts,total:tot,primer:K.primer,intentos:K.intentos,aprobado:aprob(pts,tot),firma:pad.data(),ts:Date.now()};
+      try{if(local)parts.push({id:'l'+d.ts,...d});else{const ref=K.redo?db.doc('participantes/'+K.redo):db.collection('participantes').doc();await ref.set(d)}pad.stop();K.done.push(d);
+        if(K.qi<n-1){K.qi++;K.resp=Array(tema(K.queue[K.qi]).preguntas.length).fill(-1);K.checked=false;K.bad=[];K.primer=null;K.intentos=0;K.flash=`Guardada: ${t.short}. Sigue la capacitación ${K.qi+1} de ${n}.`;K.step='leer'}else K.step='listo';
+        kRender();scrollTo(0,0)}
+      catch(e){b.disabled=false;b.textContent=K.qi<n-1?'Firmar y seguir →':'Firmar y finalizar';toast(e.code==='quota_exceeded'?'Se llenó el espacio de la app: borrá jornadas viejas.':'No se pudo guardar. Probá de nuevo.')}};
+  }else{
+    app.innerHTML=`<div class="kiosk">${head}<section class="card"><p class="muted center">Listo, ${esc(K.nombre)}. ${local?'Terminaste '+(K.done.length===1?'tu evaluación':'tus '+K.done.length+' evaluaciones'):K.done.length===1?'Tu evaluación quedó guardada':'Tus '+K.done.length+' evaluaciones quedaron guardadas'}.</p>
+      <table style="margin:10px 0 18px"><tbody>${K.done.map(r=>`<tr><td>${esc(tema(r.tema).short)}</td><td class="n"><span class="${r.aprobado?'ok':'bad'}">${r.puntaje}/${r.total}</span>${r.primer!=null&&r.primer<r.total?`<span class="muted"> · 1er intento ${r.primer}/${r.total}</span>`:''}</td></tr>`).join('')}</tbody></table>
+      <h3 class="center" style="margin:6px 0 10px">Descargá tu documentación</h3>
+      <div class="row" style="justify-content:center"><button class="btn pri" id="kDlPdf">Mis evaluaciones (PDF)</button><button class="btn" id="kDlDoc">Mis evaluaciones (Word)</button></div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="kShare" style="border-color:#25D366">📲 Enviar PDF por WhatsApp</button></div>
+      <p class="muted center" style="margin:8px 0 0">Por cada tema: tu registro de asistencia (Reg045) y tu evaluación (Reg072), con tus respuestas, tu puntaje y tu firma.</p>
+      <p class="center" style="margin-top:18px">${local?'<b>Importante:</b> guardá el archivo y mandáselo al instructor (por WhatsApp o correo). Si cerrás esta página sin descargarlo, se pierde.':'Después devolvé el dispositivo al instructor.'}</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn big" id="kAgain">${local?'Nueva evaluación':'Siguiente trabajador'}</button></div></section></div>`;
+    $('#kAgain').onclick=()=>startKiosk(K.sid,null,K.from);
+    $('#kDlPdf').onclick=()=>kDownload('pdf',$('#kDlPdf'));$('#kDlDoc').onclick=()=>kDownload('doc',$('#kDlDoc'));$('#kShare').onclick=()=>kDownload('share',$('#kShare'));
+  }
+  $('#kX').onclick=kExit;
+}
+
+async function saveFile(name,data,share){
+  const blob=data instanceof Blob?data:new Blob([data],{type:name.endsWith('.pdf')?'application/pdf':'application/octet-stream'});
+  if(share){try{const f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+    toast('Tu celular no permite compartir desde acá: se descarga el PDF y lo mandás desde WhatsApp.')}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),3000);setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+async function kDownload(kind,btn){
+  const s=sesiones.find(x=>x.id===K.sid)||{},done=K.done;if(!done.length)return;
+  const fe=fmtF(s.fecha).replace(/\//g,'-'),who=safe(K.nombre)||'Trabajador',old=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';
+  try{await vlogo();let data,name;
+    if(kind!=='doc'){await loadJS(JSPDF);const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});done.forEach((p,i)=>{if(i>0)doc.addPage();pdf045(doc,s,p.tema,[p],1);doc.addPage();pdf072(doc,s,p.tema,p)});data=doc.output('blob');name=`Reg045 y Reg072 - ${who} - ${safe(fe)}.pdf`}
+    else{await loadJS(DOCX);data=await window.docx.Packer.toBlob(new window.docx.Document({styles:{default:{document:{run:{font:'Arial',size:20}}}},sections:done.flatMap(p=>[doc045(s,p.tema,[p],1),doc072(s,p.tema,p)])}));name=`Reg045 y Reg072 - ${who} - ${safe(fe)}.docx`}
+    await saveFile(name,data,kind==='share');
+  }catch(e){if(e&&e.code==='declined'){}else if(e&&e.code==='host_unavailable')toast('Esta app de Claude no puede guardar archivos: abrila en un navegador o computadora.');else if(e&&e.message==='lib')toast('No se pudo cargar el generador de documentos. Revisá la conexión.');else{console.error(e);toast('No se pudo generar el archivo.')}}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+
+/* ---------- documents ---------- */
+const libs={};
+function loadJS(src){return libs[src]||(libs[src]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];ko(new Error('lib'))};document.head.appendChild(s)}))}
+const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',DOCX='https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';
+async function doDownload(kind,s,tid,btn,only){
+  if(!dl){toast('Esta vista no permite descargar archivos. Abrí la app en claude.ai.');return}
+  const tm=kind==='jor-pdf'?temasOf(s):[tid],ps=only||partsOf(s.id,tid);
+  if(kind==='jor-pdf'?!partsOf(s.id).length:(!ps.length&&!kind.startsWith('045'))){toast('Todavía no hay evaluaciones para descargar.');return}
+  const t=tema(tm[0]),fe=fmtF(s.fecha).replace(/\//g,'-'),base=safe(`${t.short} ${fe}`),old=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';
+  try{await vlogo();
+    let name,data;
+    if(kind.endsWith('pdf')){await loadJS(JSPDF);const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+      if(kind==='jor-pdf'){tm.forEach((id,i)=>{const pp=partsOf(s.id,id);if(i>0)doc.addPage();pdf045(doc,s,id,pp);pp.forEach(p=>{doc.addPage();pdf072(doc,s,id,p)})})}
+      else if(kind==='one-pdf'){pdf045(doc,s,tid,ps,1);doc.addPage();pdf072(doc,s,tid,ps[0])}
+      else{if(kind==='045-pdf'||kind==='all-pdf')pdf045(doc,s,tid,ps);
+        if(kind!=='045-pdf')ps.forEach((p,i)=>{if(i>0||kind==='all-pdf')doc.addPage();pdf072(doc,s,tid,p)})}
+      data=doc.output('blob');
+      name=kind==='jor-pdf'?`Jornada de capacitacion ${safe(fe)}.pdf`:kind==='045-pdf'?`Reg045 Asistencia - ${base}.pdf`:kind==='all-pdf'?`Reg045 y Reg072 - ${base}.pdf`:kind==='one-pdf'?`Reg045 y Reg072 - ${safe(ps[0].nombre)} - ${base}.pdf`:`Reg072 Evaluaciones - ${base}.pdf`;
+    }else{await loadJS(DOCX);const sections=kind==='045-doc'?[doc045(s,tid,ps)]:kind==='one-doc'?[doc045(s,tid,ps,1),doc072(s,tid,ps[0])]:ps.map(p=>doc072(s,tid,p));
+      data=await window.docx.Packer.toBlob(new window.docx.Document({styles:{default:{document:{run:{font:'Arial',size:20}}}},sections}));
+      name=kind==='045-doc'?`Reg045 Asistencia - ${base}.docx`:kind==='one-doc'?`Reg045 y Reg072 - ${safe(ps[0].nombre)} - ${base}.docx`:`Reg072 Evaluaciones - ${base}.docx`;}
+    await dl.save({filename:name,data});
+  }catch(e){if(e&&e.code==='declined'){}else if(e&&e.code==='host_unavailable')toast('Esta app de Claude no puede guardar archivos: abrila en un navegador o computadora.');else if(e&&e.message==='lib')toast('No se pudo cargar el generador de documentos. Revisá la conexión.');else{console.error(e);toast('No se pudo generar el archivo.')}}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+const XLSXJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const hora=ts=>{if(!ts)return'';const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function buildXlsx(list){
+  const X=window.XLSX,rows=[['Fecha','Lugar','Tema','Capacitación','Nombre y apellido','Cédula','Empresa','1er intento','Puntaje final','Resultado','Intentos','Hora de firma']],res={};
+  const ses=[...list].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+  for(const s of ses)for(const id of temasOf(s))for(const p of partsOf(s.id,id)){const t=tema(id);
+    rows.push([fmtF(fechaT(s,id)),s.lugar||'',t.id,t.short,p.nombre,p.ci,p.empresa,p.primer!=null?`${p.primer}/${p.total}`:`${p.puntaje}/${p.total}`,`${p.puntaje}/${p.total}`,p.aprobado?'Aprobado':'No aprobado',p.intentos||1,hora(p.ts)]);
+    const k=String(p.ci).replace(/\D/g,'')||p.nombre;const r=res[k]||(res[k]={n:p.nombre,ci:p.ci,e:p.empresa,t:{}});r.t[id]=fmtF(fechaT(s,id))}
+  const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=[10,18,6,28,28,14,16,11,12,12,9,12].map(w=>({wch:w}));ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:11}})};
+  const r2=[['Nombre y apellido','Cédula','Empresa',...TEMAS.map(t=>t.id+' '+t.short),'Completadas']];
+  Object.values(res).sort((a,b)=>a.n.localeCompare(b.n)).forEach(r=>r2.push([r.n,r.ci,r.e,...TEMAS.map(t=>r.t[t.id]||'Pendiente'),`${Object.keys(r.t).length} de ${TEMAS.length}`]));
+  const ws2=X.utils.aoa_to_sheet(r2);ws2['!cols']=[28,14,16,...TEMAS.map(()=>({wch:24})),12].map(w=>typeof w==='number'?{wch:w}:w);
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Registro de evaluaciones');X.utils.book_append_sheet(wb,ws2,'Resumen por trabajador');
+  return X.write(wb,{bookType:'xlsx',type:'array'});
+}
+async function exportXlsx(list,btn){
+  if(!dl){toast('Esta vista no permite descargar archivos. Abrí la app en claude.ai.');return}
+  if(!list.flatMap(s=>partsOf(s.id)).length){toast('Todavía no hay evaluaciones para el registro.');return}
+  const old=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';
+  try{await loadJS(XLSXJS);await dl.save({filename:'Registro de evaluaciones Lubayd.xlsx',data:buildXlsx(list)})}
+  catch(e){if(e&&e.code==='declined'){}else if(e&&e.message==='lib')toast('No se pudo cargar el generador de Excel. Revisá la conexión.');else{console.error(e);toast('No se pudo generar el Excel.')}}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+const JSZIP='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+async function exportZip(list,btn){
+  if(!dl){toast('Esta vista no permite descargar archivos. Abrí la app en claude.ai.');return}
+  const all=list.flatMap(s=>partsOf(s.id));if(!all.length){toast('Todavía no hay evaluaciones para descargar.');return}
+  const old=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';
+  try{await vlogo();await Promise.all([loadJS(JSZIP),loadJS(JSPDF),loadJS(DOCX),loadJS(XLSXJS)]);
+    const zip=new window.JSZip(),root='App Capacitaciones Lubayd',names={};zip.file(`${root}/Registro de evaluaciones.xlsx`,buildXlsx(list));
+    const dx=secs=>window.docx.Packer.toBlob(new window.docx.Document({styles:{default:{document:{run:{font:'Arial',size:20}}}},sections:secs}));
+    const pb=f=>{const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'});f(d);return d.output('arraybuffer')};
+    const folder=p=>{const k=String(p.ci).replace(/\D/g,'')||safe(p.nombre).toLowerCase();return names[k]||(names[k]=safe(`${p.nombre} - CI ${p.ci}`)||'Sin nombre')};
+    let k=0;
+    for(const s of list){const fe=fmtF(s.fecha).replace(/\//g,'-');
+      for(const id of temasOf(s)){const ps=partsOf(s.id,id);if(!ps.length)continue;const t=tema(id),a=safe(`${fe} Reg045 Asistencia - ${t.short}`);
+        zip.file(`${root}/00 Asistencias Reg045/${a}.pdf`,pb(d=>pdf045(d,s,id,ps)));zip.file(`${root}/00 Asistencias Reg045/${a}.docx`,await dx([doc045(s,id,ps)]));
+        for(const p of ps){const f=safe(`${fe} Reg045 y Reg072 - ${t.short}`),w=folder(p);
+          zip.file(`${root}/${w}/${f}.pdf`,pb(d=>{pdf045(d,s,id,[p],1);d.addPage();pdf072(d,s,id,p)}));zip.file(`${root}/${w}/${f}.docx`,await dx([doc045(s,id,[p],1),doc072(s,id,p)]));
+          btn.textContent=`Preparando ${++k} de ${all.length}…`}}}
+    const data=await zip.generateAsync({type:'blob'});
+    await dl.save({filename:list.length===1?`App Capacitaciones Lubayd ${safe(fmtF(list[0].fecha).replace(/\//g,'-'))}.zip`:'App Capacitaciones Lubayd.zip',data});
+  }catch(e){if(e&&e.code==='declined'){}else if(e&&e.code==='host_unavailable')toast('Esta app de Claude no puede guardar archivos: abrila en un navegador o computadora.');else if(e&&e.message==='lib')toast('No se pudo cargar el generador de documentos. Revisá la conexión.');else{console.error(e);toast('No se pudo generar el archivo.')}}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+/* PDF: Reg045 */
+function pdf045(doc,s,tid,ps,fill){
+  const t=tema(tid),L=20,W=170,p0=doc.getNumberOfPages();
+  const head=()=>{doc.addImage(LOGO,'JPEG',L,9,31,20);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Cód: Reg045',165,14);doc.text('Rev: 8',165,20)};
+  head();let y=38;doc.setFont('helvetica','bold');doc.setFontSize(10.5);
+  doc.splitTextToSize('Registro de Asistencias a Cursos, Toma de Conocimiento, (Toma de Conciencia) y Entrenamiento.',150).forEach(l=>{doc.text(l,105,y,{align:'center'});y+=5});y+=4;
+  const field=(lab,val,sz=9.5)=>{doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(lab,L,y);const lw=doc.getTextWidth(lab)+2;doc.setFontSize(sz);doc.setFont('helvetica','normal');const ls=doc.splitTextToSize(val||'',W-lw);ls.forEach((l,i)=>doc.text(l,L+lw,y+i*4.4));y+=Math.max(1,ls.length)*4.4+3};
+  field('Título del Curso:',t.titulo);field('Temario:','');
+  doc.setFontSize(8.5);doc.splitTextToSize(t.temario,W).forEach(l=>{doc.text(l,L,y);y+=3.9});y+=3;
+  field('Objetivo:',t.objetivo);field('Dictado por:',INSTR.nombre+' - '+INSTR.titulo);field('Fecha:',fmtF(fechaT(s,tid)));field('Cantidad de horas dictadas:',horasOf(s,tid));if(s.lugar)field('Lugar:',s.lugar);field('Participantes:','');
+  const C=[48,24,32,40,26],H=['NOMBRE','CI','Empresa a la que pertenece','FIRMA','Evaluación'],RH=13;
+  const hdr=()=>{doc.setFont('helvetica','bold');doc.setFontSize(8.5);let x=L;C.forEach((w,i)=>{doc.rect(x,y,w,9);doc.splitTextToSize(H[i],w-2).forEach((l,k)=>doc.text(l,x+w/2,y+3.8+k*3.4,{align:'center'}));x+=w});y+=9};
+  hdr();const rows=[...ps];
+  const row=p=>{if(y+RH>272){doc.addPage();head();y=36;hdr()}let x=L;doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+    C.forEach((w,i)=>{doc.rect(x,y,w,RH);if(p){if(i===3){if(isSig(p.firma))doc.addImage(p.firma,'PNG',x+3.5,y+1,33,11)}else{const v=[p.nombre,p.ci,p.empresa,null,`${p.puntaje}/${p.total} ${p.aprobado?'Aprob.':'No aprob.'}`][i];const ls=doc.splitTextToSize(String(v),w-2).slice(0,3);ls.forEach((l,k)=>doc.text(l,x+1.5,y+RH/2+1.2-(ls.length-1)*1.7+k*3.4))}}x+=w});y+=RH};
+  rows.forEach(row);let k=rows.length;while(k<(fill??10)&&y+RH+42<=282){row(null);k++}
+  if(y+40>282){doc.addPage();head();y=40}y+=12;doc.setFontSize(10);doc.text('Firma del instructor:',L,y);
+  if(isSig(cfg.firma))doc.addImage(cfg.firma,'PNG',L,y+2,51,17);doc.line(L,y+20,L+60,y+20);doc.setFontSize(8);doc.text(INSTR.nombre,L,y+24);doc.text(INSTR.titulo,L,y+28);
+  const n=doc.getNumberOfPages();
+  for(let i=p0;i<=n;i++){doc.setPage(i);doc.setFontSize(9);doc.text(`Página ${i-p0+1} de ${n-p0+1}`,190,290,{align:'right'})}
+  doc.setPage(n);
+}
+/* PDF: Reg072 */
+function pdf072(doc,s,tid,p){
+  const t=tema(tid),L=20;let y=12;
+  doc.setLineWidth(0.3);doc.rect(L,y,40,26);doc.rect(L+40,y,90,26);doc.rect(L+130,y,40,26);doc.line(L+130,y+15,L+170,y+15);
+  doc.addImage(LOGO,'JPEG',L+5,y+3,30,19.3);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('EVALUACIÓN',L+85,y+10,{align:'center'});
+  doc.setFontSize(12);doc.splitTextToSize(t.short,84).forEach((l,i)=>doc.text(l,L+85,y+17+i*5,{align:'center'}));
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text('Cod.: Reg 072',L+150,y+6,{align:'center'});doc.text('Revisión: 0',L+150,y+11,{align:'center'});doc.text('Página 1 de 1',L+150,y+22,{align:'center'});
+  y=43;doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.text('Marque con una  X  la respuesta correcta. (Siempre es una única opción correcta)',105,y,{align:'center'});
+  doc.setFont('helvetica','normal');doc.text('Fecha: '+fmtF(fechaT(s,tid)),L+170,y+5,{align:'right'});y+=10;
+  t.preguntas.forEach((q,i)=>{doc.setFontSize(9.5);doc.splitTextToSize(`${i+1}) ${q.q}`,170).forEach(l=>{doc.text(l,L,y);y+=4.3});
+    q.o.forEach((o,j)=>{doc.rect(L+1,y-2.8,3,3);if(p.resp&&p.resp[i]===j){doc.line(L+1.4,y-2.4,L+3.6,y-0.2);doc.line(L+3.6,y-2.4,L+1.4,y-0.2)}
+      doc.splitTextToSize(o,160).forEach(l=>{doc.text(l,L+6,y);y+=4.1})});y+=2.4});
+  y+=2;const C=[35,55,50,30];doc.setFillColor(204,204,204);
+  doc.rect(L,y,35,10,'FD');doc.rect(L+35,y,135,10);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text(['Puntuación y','Aprobación'],L+1.5,y+4);
+  doc.setFontSize(7.8);doc.text(doc.splitTextToSize('Cada respuesta correcta tiene un valor de 1 punto. La aprobación de la Evaluación requiere tener un mínimo de un 85 % de las respuestas correctas.',131),L+37,y+4);y+=10;
+  doc.setFillColor(204,204,204);doc.rect(L,y,35,9,'FD');doc.rect(L,y+9,35,9,'FD');doc.rect(L+35,y,55,9);doc.rect(L+35,y+9,55,9);doc.rect(L+90,y,50,18);doc.rect(L+140,y,30,18);
+  doc.setFontSize(8.5);doc.text('Nombre y apellido',L+1.5,y+5.5);doc.text('Documento',L+1.5,y+14.5);doc.text('Firma',L+92,y+4);doc.text('Puntaje',L+155,y+4,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(doc.splitTextToSize(p.nombre,52)[0],L+37,y+5.5);doc.text(String(p.ci),L+37,y+14.5);
+  if(isSig(p.firma))doc.addImage(p.firma,'PNG',L+100,y+3,39,13);
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`${p.puntaje}/${p.total}`,L+155,y+10.5,{align:'center'});doc.setFontSize(7.5);doc.text(p.aprobado?'Aprobado':'No aprobado',L+155,y+14,{align:'center'});if(p.primer!=null&&p.primer<p.total){doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.text(`1er intento: ${p.primer}/${p.total}`,L+155,y+17,{align:'center'})}
+}
+/* Word */
+const u8=d=>{const b=atob(d.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+function wx(){const D=window.docx,B={style:D.BorderStyle.SINGLE,size:4,color:'000000'},N={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'};
+  const P=(text,o={})=>new D.Paragraph({alignment:o.al,spacing:{after:o.after??80},children:[].concat(o.img?[o.img]:[],text!=null?[new D.TextRun({text:String(text),bold:o.b,italics:o.i,size:o.sz||20,font:o.font})]:[])});
+  const cell=(kids,w,o={})=>new D.TableCell({width:{size:w,type:D.WidthType.DXA},rowSpan:o.rs,verticalAlign:o.va||D.VerticalAlign.CENTER,shading:o.fill?{type:D.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,borders:o.nb?{top:N,bottom:N,left:N,right:N}:{top:B,bottom:B,left:B,right:B},margins:{top:40,bottom:40,left:80,right:80},children:[].concat(kids)});
+  const img=(d,w,h,type='png')=>new D.ImageRun({type,data:u8(d),transformation:{width:w,height:h}});
+  const page={size:{width:11906,height:16838},margin:{top:1000,bottom:1000,left:1134,right:1134}};
+  const foot=()=>({default:new D.Footer({children:[new D.Paragraph({children:[...(VN?[img(VN,72,18)]:[]),new D.TextRun({text:'  Geanfranco Silva Viera · Ing. Tec. Prevencionista',size:16,color:'042C53'})]})]})});
+  return{D,P,cell,img,page,foot}}
+function doc045(s,tid,ps,fill){const {D,P,cell,img,page}=wx(),t=tema(tid);
+  const top=new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:[6638,3000],rows:[new D.TableRow({children:[cell(P(null,{img:img(LOGO,110,71,'jpg')}),6638,{nb:1}),cell([P('Cód: Reg045',{sz:18}),P('Rev: 8',{sz:18})],3000,{nb:1})]})]});
+  const F=(l,v)=>new D.Paragraph({spacing:{after:100},children:[new D.TextRun({text:l+' ',bold:true,font:'Verdana',size:20}),new D.TextRun({text:v||'',bold:true,font:'Verdana',size:20})]});
+  const C=[2700,1300,1900,2238,1500],H=['NOMBRE','CI','Empresa a la que pertenece','FIRMA','Evaluación'];
+  const rows=[new D.TableRow({tableHeader:true,children:H.map((h,i)=>cell(P(h,{b:1,sz:18,al:D.AlignmentType.CENTER,after:0}),C[i]))})];
+  const list=[...ps];while(list.length<(fill??10))list.push(null);
+  list.forEach(p=>rows.push(new D.TableRow({height:{value:620,rule:D.HeightRule.ATLEAST},children:[0,1,2,3,4].map(i=>cell(!p?P('',{after:0}):i===3?(isSig(p.firma)?P(null,{img:img(p.firma,120,40),after:0}):P('',{after:0})):P([p.nombre,p.ci,p.empresa,'',`${p.puntaje}/${p.total} ${p.aprobado?'Aprobado':'No aprobado'}`][i],{sz:18,after:0}),C[i]))})));
+  return{properties:{page},children:[top,P('Registro de Asistencias a Cursos, Toma de Conocimiento, (Toma de Conciencia) y Entrenamiento.',{b:1,al:D.AlignmentType.CENTER,font:'Verdana',after:200}),
+    F('Título del Curso:',t.titulo),F('Temario:',''),P(t.temario,{b:1,sz:16,font:'Verdana',after:120}),F('Objetivo:',t.objetivo),F('Dictado por:',INSTR.nombre+' - '+INSTR.titulo),F('Fecha:',fmtF(fechaT(s,tid))),F('Cantidad de horas dictadas:',horasOf(s,tid)),...(s.lugar?[F('Lugar:',s.lugar)]:[]),F('Participantes:',''),
+    new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:C,rows}),P('',{after:300}),P('Firma del instructor:',{}),...(isSig(cfg.firma)?[P(null,{img:img(cfg.firma,150,50),after:0})]:[]),P('_________________________',{after:0}),P(INSTR.nombre,{sz:16,after:0}),P(INSTR.titulo,{sz:16})]}}
+function doc072(s,tid,p){const {D,P,cell,img,page}=wx(),t=tema(tid);
+  const head=new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:[2268,5103,2267],rows:[
+    new D.TableRow({children:[cell(P(null,{img:img(LOGO,100,64,'jpg'),al:D.AlignmentType.CENTER,after:0}),2268,{rs:2}),cell([P('EVALUACIÓN',{b:1,sz:32,al:D.AlignmentType.CENTER,font:'Arial',after:0}),P(t.short,{b:1,sz:28,al:D.AlignmentType.CENTER,font:'Arial',after:0})],5103,{rs:2}),cell([P('Cod.: Reg 072',{sz:20,al:D.AlignmentType.CENTER,after:0}),P('Revisión: 0',{sz:20,al:D.AlignmentType.CENTER,after:0})],2267)]}),
+    new D.TableRow({children:[cell(P('Página 1 de 1',{sz:20,al:D.AlignmentType.CENTER,after:0}),2267)]})]});
+  const kids=[head,P('Marque con una  X  la respuesta correcta. (Siempre es una única opción correcta)',{i:1,sz:17,al:D.AlignmentType.CENTER,after:40}),P('Fecha: '+fmtF(fechaT(s,tid)),{sz:17,al:D.AlignmentType.RIGHT,after:60})];
+  t.preguntas.forEach((q,i)=>{kids.push(P(`${i+1}) ${q.q}`,{sz:19,after:20,font:'Times New Roman'}));q.o.forEach((o,j)=>kids.push(new D.Paragraph({spacing:{after:0},children:[new D.TextRun({text:(p.resp&&p.resp[i]===j?'☒':'☐')+' ',font:'Segoe UI Symbol',size:19}),new D.TextRun({text:o,font:'Times New Roman',size:19})]})));kids.push(P('',{after:40,sz:10}))});
+  const G='CCCCCC',bt=new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:[1984,3118,2834,1702],rows:[
+    new D.TableRow({children:[cell(P('Puntuación y Aprobación',{b:1,sz:18,after:0}),1984,{fill:G}),new D.TableCell({columnSpan:3,width:{size:7654,type:D.WidthType.DXA},margins:{top:40,bottom:40,left:80,right:80},children:[P('Cada respuesta correcta tiene un valor de 1 punto. La aprobación de la Evaluación requiere tener un mínimo de un 85 % de las respuestas correctas.',{b:1,sz:17,after:0})]})]}),
+    new D.TableRow({children:[cell(P('Nombre y apellido',{b:1,sz:18,after:0}),1984,{fill:G}),cell(P(p.nombre,{sz:18,after:0}),3118),cell([P('Firma',{b:1,sz:18,after:0}),...(isSig(p.firma)?[P(null,{img:img(p.firma,140,47),al:D.AlignmentType.CENTER,after:0})]:[])],2834,{rs:2,va:D.VerticalAlign.TOP}),cell([P('Puntaje',{b:1,sz:18,al:D.AlignmentType.CENTER,after:40}),P(`${p.puntaje}/${p.total}`,{b:1,sz:28,al:D.AlignmentType.CENTER,after:0}),P(p.aprobado?'Aprobado':'No aprobado',{sz:16,al:D.AlignmentType.CENTER,after:0}),...(p.primer!=null&&p.primer<p.total?[P(`1er intento: ${p.primer}/${p.total}`,{sz:14,al:D.AlignmentType.CENTER,after:0})]:[])],1702,{rs:2,va:D.VerticalAlign.TOP})]}),
+    new D.TableRow({children:[cell(P('Documento',{b:1,sz:18,after:0}),1984,{fill:G}),cell(P(p.ci,{sz:18,after:0}),3118)]})]});
+  kids.push(bt);return{properties:{page},children:kids}}
+
+/* ---------- boot ---------- */
+render();
+(async()=>{
+  const use=null;loadJS(JSPDF).catch(()=>{});loadJS(DOCX).catch(()=>{});
+  const goLocal=()=>{local=true;loaded=true;status('');if(view!=='kiosk')view='home';render()};
+  if(!use){goLocal();return}
+  const [d,w]=await Promise.all([window.claude.use('db'),window.claude.use('downloads')]);db=d;dl=w;
+  if(!db){goLocal();return}
+  const timer=setTimeout(()=>status('Los datos todavía no se pueden leer. Revisá la conexión; la app sigue intentando.'),10000);
+  const fail=e=>{clearTimeout(timer);if(local)return;if(!loaded||!sesiones.length&&!parts.length){db=null;goLocal()}else status('No se pudieron leer los datos ('+(e&&e.code||'error')+').')};
+  let reg=null,got={s:0,p:0},busy=false,again=false;
+  db.collection('sesiones').onSnapshot(sn=>{if(!sn.metadata.fromCache){clearTimeout(timer);status('')}sesiones=sn.docs.map(x=>({id:x.id,...x.data()}));loaded=true;render();if(!sn.metadata.fromCache){got.s=1;syncReg()}},fail);
+  db.collection('participantes').onSnapshot(sn=>{parts=sn.docs.map(x=>({id:x.id,...x.data()}));render();if(!sn.metadata.fromCache){got.p=1;syncReg()}},fail);
+  const regDoc=p=>{const s=sesiones.find(x=>x.id===p.sesionId)||{},id=temaOf(p),t=tema(id);
+    return{sesionId:p.sesionId,fecha:s.fecha||'',lugar:s.lugar||'',tema:id,capacitacion:t.short,nombre:p.nombre||'',ci:String(p.ci||''),empresa:p.empresa||'',primer:p.primer!=null?p.primer:p.puntaje,puntaje:p.puntaje,total:p.total,aprobado:!!p.aprobado,intentos:p.intentos||1,ts:p.ts||0}};
+  const syncReg=async()=>{if(!reg||!got.s||!got.p)return;if(busy){again=true;return}busy=true;
+    try{const want={};parts.forEach(p=>want[p.id]=regDoc(p));
+      for(const id in want){const cur=reg[id];if(!cur||JSON.stringify(cur)!==JSON.stringify(want[id]))await db.doc('registro/'+id).set(want[id])}
+      for(const id in reg)if(!want[id])await db.doc('registro/'+id).delete();
+    }catch(e){console.error(e)}finally{busy=false;if(again){again=false;setTimeout(syncReg,500)}}};
+  db.collection('registro').onSnapshot(sn=>{if(sn.metadata.fromCache)return;reg={};sn.docs.forEach(d=>{const x=d.data();reg[d.id]={sesionId:x.sesionId,fecha:x.fecha,lugar:x.lugar,tema:x.tema,capacitacion:x.capacitacion,nombre:x.nombre,ci:x.ci,empresa:x.empresa,primer:x.primer,puntaje:x.puntaje,total:x.total,aprobado:x.aprobado,intentos:x.intentos,ts:x.ts}});syncReg()},()=>{});
+  db.doc('config/instructor').onSnapshot(sn=>{cfg=sn.exists?sn.data():{};if(!(sn.metadata&&sn.metadata.fromCache))cfgOk=true;render()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
