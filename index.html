@@ -310,7 +310,7 @@ function startKiosk(sid,redo,from){
   K={sid,queue,qi:0,step:'datos',nombre:redo?.nombre||'',ci:redo?.ci||'',empresa:redo?.empresa||'Lubayd SA',resp:Array(tema(queue[0]).preguntas.length).fill(-1),redo:redo?.id||null,from:from||'home',done:[],checked:false,bad:[],primer:null,intentos:0};
   view='kiosk';kRender();scrollTo(0,0);
 }
-async function kExit(){if(K&&local&&K.step==='listo'&&!await ask('¿Ya descargaste tus evaluaciones? Si salís, no se pueden recuperar.','Salir'))return;if(K&&K.step!=='listo'&&!await ask(K.done.length?'¿Salir? Las evaluaciones ya firmadas quedan guardadas; la que está en curso no.':'¿Salir? Lo que cargó este trabajador no se guarda.','Salir'))return;view='home';K=null;render();scrollTo(0,0)}
+async function kExit(){if(K&&local&&K.step==='listo'&&K.envio!=='ok'&&!await ask('¿Ya descargaste tus evaluaciones? Si salís, no se pueden recuperar.','Salir'))return;if(K&&K.step!=='listo'&&!await ask(K.done.length?'¿Salir? Las evaluaciones ya firmadas quedan guardadas; la que está en curso no.':'¿Salir? Lo que cargó este trabajador no se guarda.','Salir'))return;view='home';K=null;render();scrollTo(0,0)}
 function kRender(){
   const s=sesiones.find(x=>x.id===K.sid)||{},tid=K.queue[K.qi],t=tema(tid),n=K.queue.length,app=$('#app');
   const total=1+2*n,idx=K.step==='datos'?0:K.step==='listo'?total:1+2*K.qi+(K.step==='firma'?1:0);
@@ -366,18 +366,19 @@ function kRender(){
       const pts=t.preguntas.reduce((a,q,i)=>a+(K.resp[i]===q.c?1:0),0),tot=t.preguntas.length;
       const d={sesionId:K.sid,tema:tid,nombre:K.nombre,ci:K.ci,empresa:K.empresa,resp:K.resp,puntaje:pts,total:tot,primer:K.primer,intentos:K.intentos,aprobado:aprob(pts,tot),firma:pad.data(),ts:Date.now()};
       try{if(local)parts.push({id:'l'+d.ts,...d});else{const ref=K.redo?db.doc('participantes/'+K.redo):db.collection('participantes').doc();await ref.set(d)}pad.stop();K.done.push(d);
-        if(K.qi<n-1){K.qi++;K.resp=Array(tema(K.queue[K.qi]).preguntas.length).fill(-1);K.checked=false;K.bad=[];K.primer=null;K.intentos=0;K.flash=`Guardada: ${t.short}. Sigue la capacitación ${K.qi+1} de ${n}.`;K.step='leer'}else K.step='listo';
+        if(K.qi<n-1){K.qi++;K.resp=Array(tema(K.queue[K.qi]).preguntas.length).fill(-1);K.checked=false;K.bad=[];K.primer=null;K.intentos=0;K.flash=`Guardada: ${t.short}. Sigue la capacitación ${K.qi+1} de ${n}.`;K.step='leer'}else{K.step='listo';if(local)kSend()}
         kRender();scrollTo(0,0)}
       catch(e){b.disabled=false;b.textContent=K.qi<n-1?'Firmar y seguir →':'Firmar y finalizar';toast(e.code==='quota_exceeded'?'Se llenó el espacio de la app: borrá jornadas viejas.':'No se pudo guardar. Probá de nuevo.')}};
   }else{
     app.innerHTML=`<div class="kiosk">${head}<section class="card"><p class="muted center">Listo, ${esc(K.nombre)}. ${local?'Terminaste '+(K.done.length===1?'tu evaluación':'tus '+K.done.length+' evaluaciones'):K.done.length===1?'Tu evaluación quedó guardada':'Tus '+K.done.length+' evaluaciones quedaron guardadas'}.</p>
       <table style="margin:10px 0 18px"><tbody>${K.done.map(r=>`<tr><td>${esc(tema(r.tema).short)}</td><td class="n"><span class="${r.aprobado?'ok':'bad'}">${r.puntaje}/${r.total}</span>${r.primer!=null&&r.primer<r.total?`<span class="muted"> · 1er intento ${r.primer}/${r.total}</span>`:''}</td></tr>`).join('')}</tbody></table>
-      <h3 class="center" style="margin:6px 0 10px">Descargá tu documentación</h3>
+      ${local?`<div class="decl center" style="margin:0 0 16px">${K.envio==='ok'?'<b class="ok">✓ Tu evaluación le llegó al instructor.</b>':K.envio==='error'?'<b class="bad">No se pudo enviar al instructor.</b><br>Revisá tu conexión y tocá «Reintentar envío». Si sigue sin funcionar, descargá el PDF y mandalo por WhatsApp.<br><button type="button" class="btn sm" id="kRetry" style="margin-top:8px">Reintentar envío</button>':'Enviando tu evaluación al instructor… No cierres la página.'}</div>`:''}
+      <h3 class="center" style="margin:6px 0 10px">Descargá tu copia</h3>
       <div class="row" style="justify-content:center"><button class="btn pri" id="kDlPdf">Mis evaluaciones (PDF)</button><button class="btn" id="kDlDoc">Mis evaluaciones (Word)</button></div>
       <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="kShare" style="border-color:#25D366">📲 Enviar PDF por WhatsApp</button></div>
       <p class="muted center" style="margin:8px 0 0">Por cada tema: tu registro de asistencia (Reg045) y tu evaluación (Reg072), con tus respuestas, tu puntaje y tu firma.</p>
-      <p class="center" style="margin-top:18px">${local?'<b>Importante:</b> guardá el archivo y mandáselo al instructor (por WhatsApp o correo). Si cerrás esta página sin descargarlo, se pierde.':'Después devolvé el dispositivo al instructor.'}</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn big" id="kAgain">${local?'Nueva evaluación':'Siguiente trabajador'}</button></div></section></div>`;
-    $('#kAgain').onclick=()=>startKiosk(K.sid,null,K.from);
+      <p class="center" style="margin-top:18px">${local?'Tu evaluación se envía sola al instructor. La descarga es una copia para vos.':'Después devolvé el dispositivo al instructor.'}</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn big" id="kAgain">${local?'Nueva evaluación':'Siguiente trabajador'}</button></div></section></div>`;
+    $('#kAgain').onclick=()=>startKiosk(K.sid,null,K.from);if($('#kRetry'))$('#kRetry').onclick=()=>kSend();
     $('#kDlPdf').onclick=()=>kDownload('pdf',$('#kDlPdf'));$('#kDlDoc').onclick=()=>kDownload('doc',$('#kDlDoc'));$('#kShare').onclick=()=>kDownload('share',$('#kShare'));
   }
   $('#kX').onclick=kExit;
@@ -388,6 +389,18 @@ async function saveFile(name,data,share){
   if(share){try{const f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
     toast('Tu celular no permite compartir desde acá: se descarga el PDF y lo mandás desde WhatsApp.')}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),3000);setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+const ENVIO='https://script.google.com/macros/s/AKfycbyQKIk0YtPYzRHjs2hujpiEqNwF6JVtSAoafVpN3Yzs-Yrudd70yisonxmIJ4ron4ahZw/exec';
+async function kSend(){
+  const k=K;if(!k||!k.done.length||k.envio==='sending')return;k.envio='sending';if(K===k&&K.step==='listo')kRender();
+  try{const s=sesiones.find(x=>x.id===k.sid)||{};await loadJS(JSPDF);const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    k.done.forEach((p,i)=>{if(i>0)doc.addPage();pdf045(doc,s,p.tema,[p],1);doc.addPage();pdf072(doc,s,p.tema,p)});
+    const pdf=doc.output('datauristring').split(',')[1];
+    const items=k.done.map(r=>({fecha:fmtF(fechaT(s,r.tema)),tema:r.tema,capacitacion:tema(r.tema).short,primer:r.primer!=null?r.primer:r.puntaje,puntaje:r.puntaje,total:r.total,aprobado:!!r.aprobado,intentos:r.intentos||1,hora:hora(r.ts)}));
+    const res=await fetch(ENVIO,{method:'POST',body:JSON.stringify({nombre:k.nombre,ci:k.ci,empresa:k.empresa,items,pdf})});
+    const j=await res.json();if(!j||!j.ok)throw new Error(j&&j.error||'envio');k.envio='ok'}
+  catch(e){console.error(e);k.envio='error'}
+  if(K===k&&K.step==='listo')kRender();
 }
 async function kDownload(kind,btn){
   const s=sesiones.find(x=>x.id===K.sid)||{},done=K.done;if(!done.length)return;
