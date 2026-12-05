@@ -390,7 +390,7 @@ async function saveFile(name,data,share){
     toast('Tu celular no permite compartir desde acá: se descarga el PDF y lo mandás desde WhatsApp.')}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),3000);setTimeout(()=>URL.revokeObjectURL(u),60000);
 }
-const ENVIO='https://script.google.com/macros/s/AKfycbymX12JLN5aqb-KPAEW645XQyY7NVruHIQV1VJ3Cmz5jHNdWZufyjRDF3tzlEFbQlBMmg/exec';
+const ENVIO='https://script.google.com/macros/s/AKfycbwwyO9gPz29eWlffbuM-M9uBWSwVfipHn7U0_Fnqv3b-IiehYGS0KvExkqrZo_87-oYyA/exec';
 async function kSend(){
   const k=K;if(!k||!k.done.length||k.envio==='sending')return;k.envio='sending';if(K===k&&K.step==='listo')kRender();
   try{const s=sesiones.find(x=>x.id===k.sid)||{};await loadJS(JSPDF);const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
