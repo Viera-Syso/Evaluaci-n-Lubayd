@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestión · Viera Equipamentos</title>
-<meta name="claude:search" content="Sistema de gestión comercial de Viera Equipamentos: registra compras, ventas, productos con su proveedor y stock, una lista de precios, cobros a clientes y pagos a proveedores. Muestra la caja, lo que falta cobrar y pagar, el valor del stock y los productos bajo mínimo, con un gráfico de cobros y pagos de los últimos 30 días. Funciona como un libro de caja, control de inventario y cuentas corrientes en una sola página.">
+<meta name="claude:search" content="Sistema de gestión comercial de Viera Equipamentos: registra compras, ventas, productos con su proveedor, fecha de compra y número de factura, stock, una lista de precios, cobros a clientes y pagos a proveedores. Muestra la caja, lo que falta cobrar y pagar, el valor del stock y los productos bajo mínimo, con un gráfico de cobros y pagos de los últimos 30 días. Funciona como un libro de caja, control de inventario y cuentas corrientes en una sola página.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -165,7 +165,8 @@ function desde(){const d=new Date();if(rango==='mes')return dstr(new Date(d.getF
 function resultado(){const f=desde();let ven=0,costo=0,com=0;for(const m of Object.values(S.movs)){if((m.fecha||'')<f)continue;if(m.tipo==='venta'){ven+=num(m.total);for(const it of m.items||[])costo+=num(it.cant)*num(it.costo)}if(m.tipo==='compra')com+=num(m.total)}return{ven,costo,com,margen:ven-costo}}
 const nombre=cid=>cid&&S.contactos[cid]?S.contactos[cid].nombre:'Consumidor final';
 const provDe=p=>p&&p.prov&&S.contactos[p.prov]?S.contactos[p.prov].nombre:'';
-function ultimaCompra(pid){let u=null;for(const m of Object.values(S.movs))if(m.tipo==='compra')for(const it of m.items||[])if(it.pid===pid&&(!u||(m.fecha||'')>u.fecha))u={fecha:m.fecha||'',cid:m.cid,precio:num(it.precio)};return u}
+function comprasDe(pid){const r=[];for(const m of Object.values(S.movs))if(m.tipo==='compra')for(const it of m.items||[])if(it.pid===pid)r.push({fecha:m.fecha||'',cid:m.cid,fac:m.fac||'',n:m.n,cant:num(it.cant),precio:num(it.precio),ts:m.ts||0});return r.sort(byDate)}
+const ultimaCompra=pid=>comprasDe(pid)[0]||null;
 const prod=pid=>S.productos[pid]?S.productos[pid].nombre:'(producto borrado)';
 
 /* ---------- vistas ---------- */
@@ -197,10 +198,10 @@ V.resumen=()=>{const t=totales(),r=resultado();
 
 function vacio(){if(!listo)return '<div class="empty"><p>Cargando datos…</p></div>';return `<div class="empty"><p>Todavía no hay movimientos. Empezá cargando tus productos y contactos, o probá con datos de ejemplo.</p><button type="button" class="sm" data-act="prod">+ Producto</button> <button type="button" class="sm" data-act="cont">+ Contacto</button> <button type="button" class="sm" data-act="ejemplo">Cargar ejemplo</button></div>`}
 
-function vistaMovs(tipo){const l=arr('movs').filter(m=>m.tipo===tipo).filter(m=>!filtro||(nombre(m.cid)+' '+(m.n||'')+' '+(m.items||[]).map(i=>prod(i.pid)).join(' ')).toLowerCase().includes(filtro)).sort(byDate);
+function vistaMovs(tipo){const l=arr('movs').filter(m=>m.tipo===tipo).filter(m=>!filtro||(nombre(m.cid)+' '+(m.n||'')+' '+(m.fac||'')+' '+(m.items||[]).map(i=>prod(i.pid)).join(' ')).toLowerCase().includes(filtro)).sort(byDate);
  const tot=l.reduce((a,m)=>a+num(m.total),0);
- return `<div class="bar"><h2 style="margin:0">${tipo==='venta'?'Ventas':'Compras'}</h2><input type="search" id="q" placeholder="Buscar por ${tipo==='venta'?'cliente':'proveedor'}, número o producto" value="${esc(filtro)}"><button type="button" class="${tipo==='venta'?'pri':''}" data-new="${tipo}">+ ${tipo==='venta'?'Venta':'Compra'}</button></div>
- ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Nº</th><th>${tipo==='venta'?'Cliente':'Proveedor'}</th><th>Detalle</th><th>Condición</th><th class="n">Total</th></tr></thead><tbody>${l.map(m=>`<tr class="click" data-edit="movs:${esc(m.id)}"><td>${fdate(m.fecha)}</td><td>${esc(m.n||'')}</td><td>${esc(nombre(m.cid))}</td><td>${(m.items||[]).map(i=>fq.format(num(i.cant))+' × '+esc(prod(i.pid))).join(', ')}</td><td><span class="chip ${m.cond==='credito'?'c-cr':'c-ok'}">${m.cond==='credito'?'Crédito':'Contado'}</span></td><td class="n">${$$(num(m.total))}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="5"><b>${l.length} ${tipo==='venta'?'ventas':'compras'}</b></td><td class="n"><b>${$$(tot)}</b></td></tr></tfoot></table></div><p class="legend"><button type="button" class="lnk" data-act="csv-${tipo}">Exportar CSV</button></p>`:vacio()}`}
+ return `<div class="bar"><h2 style="margin:0">${tipo==='venta'?'Ventas':'Compras'}</h2><input type="search" id="q" placeholder="Buscar por ${tipo==='venta'?'cliente':'proveedor'}, factura o producto" value="${esc(filtro)}"><button type="button" class="${tipo==='venta'?'pri':''}" data-new="${tipo}">+ ${tipo==='venta'?'Venta':'Compra'}</button></div>
+ ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Nº</th><th>Factura</th><th>${tipo==='venta'?'Cliente':'Proveedor'}</th><th>Detalle</th><th>Condición</th><th class="n">Total</th></tr></thead><tbody>${l.map(m=>`<tr class="click" data-edit="movs:${esc(m.id)}"><td style="white-space:nowrap">${fdate(m.fecha)}</td><td>${esc(m.n||'')}</td><td>${esc(m.fac||'')}</td><td>${esc(nombre(m.cid))}</td><td>${(m.items||[]).map(i=>fq.format(num(i.cant))+' × '+esc(prod(i.pid))).join(', ')}</td><td><span class="chip ${m.cond==='credito'?'c-cr':'c-ok'}">${m.cond==='credito'?'Crédito':'Contado'}</span></td><td class="n">${$$(num(m.total))}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="6"><b>${l.length} ${tipo==='venta'?'ventas':'compras'}</b></td><td class="n"><b>${$$(tot)}</b></td></tr></tfoot></table></div><p class="legend"><button type="button" class="lnk" data-act="csv-${tipo}">Exportar CSV</button></p>`:vacio()}`}
 V.ventas=()=>vistaMovs('venta');V.compras=()=>vistaMovs('compra');
 
 V.precios=()=>{const l=arr('productos').filter(p=>!filtro||(p.nombre+' '+(p.codigo||'')+' '+provDe(p)).toLowerCase().includes(filtro)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
@@ -209,7 +210,7 @@ V.precios=()=>{const l=arr('productos').filter(p=>!filtro||(p.nombre+' '+(p.codi
 
 V.stock=()=>{const l=arr('productos').filter(p=>!filtro||(p.nombre+' '+(p.codigo||'')+' '+provDe(p)).toLowerCase().includes(filtro)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
  return `<div class="bar"><h2 style="margin:0">Stock</h2><input type="search" id="q" placeholder="Buscar producto, código o proveedor" value="${esc(filtro)}"><button type="button" class="pri" data-act="prod">+ Producto</button></div>
- ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th>Código</th><th>Proveedor</th><th class="n">Stock</th><th class="n">Costo</th><th class="n">Precio</th><th class="n">Margen</th><th class="n">Valor</th><th></th></tr></thead><tbody>${l.map(p=>{const s=stockDe(p.id),c=num(p.costo),pr=num(p.precio);const st=s<=0?'<span class="chip c-neg">Sin stock</span>':s<=num(p.stockMin)?'<span class="chip c-low">Bajo</span>':'<span class="chip c-ok">OK</span>';return `<tr class="click" data-edit="productos:${esc(p.id)}"><td><b>${esc(p.nombre)}</b></td><td>${esc(p.codigo||'')}</td><td>${esc(provDe(p))}</td><td class="n">${fq.format(s)} ${esc(p.unidad||'')} ${st}</td><td class="n">${$$(c)}</td><td class="n">${$$(pr)}</td><td class="n">${pr?Math.round((pr-c)/pr*100)+' %':''}</td><td class="n">${$$(Math.max(0,s)*c)}</td><td class="n"><button type="button" class="sm" data-aj="${esc(p.id)}">Ajustar</button></td></tr>`}).join('')}</tbody></table></div><p class="legend"><button type="button" class="lnk" data-act="csv-stock">Exportar CSV</button></p>`:`<div class="empty"><p>${listo?'No hay productos cargados.':'Cargando datos…'}</p>${listo?'<button type="button" class="sm" data-act="prod">+ Producto</button> <button type="button" class="sm" data-act="ejemplo">Cargar ejemplo</button>':''}</div>`}`};
+ ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th>Código</th><th>Proveedor</th><th>Última compra</th><th class="n">Stock</th><th class="n">Costo</th><th class="n">Precio</th><th class="n">Margen</th><th class="n">Valor</th><th></th></tr></thead><tbody>${l.map(p=>{const s=stockDe(p.id),c=num(p.costo),pr=num(p.precio);const st=s<=0?'<span class="chip c-neg">Sin stock</span>':s<=num(p.stockMin)?'<span class="chip c-low">Bajo</span>':'<span class="chip c-ok">OK</span>';return `<tr class="click" data-edit="productos:${esc(p.id)}"><td><b>${esc(p.nombre)}</b></td><td>${esc(p.codigo||'')}</td><td>${esc(provDe(p))}</td><td>${(u=>u?`<span style="white-space:nowrap">${fdate(u.fecha)}</span>${u.fac?'<br><span class="mut">Fact. '+esc(u.fac)+'</span>':''}`:'<span class="mut">—</span>')(ultimaCompra(p.id))}</td><td class="n">${fq.format(s)} ${esc(p.unidad||'')} ${st}</td><td class="n">${$$(c)}</td><td class="n">${$$(pr)}</td><td class="n">${pr?Math.round((pr-c)/pr*100)+' %':''}</td><td class="n">${$$(Math.max(0,s)*c)}</td><td class="n"><button type="button" class="sm" data-aj="${esc(p.id)}">Ajustar</button></td></tr>`}).join('')}</tbody></table></div><p class="legend"><button type="button" class="lnk" data-act="csv-stock">Exportar CSV</button></p>`:`<div class="empty"><p>${listo?'No hay productos cargados.':'Cargando datos…'}</p>${listo?'<button type="button" class="sm" data-act="prod">+ Producto</button> <button type="button" class="sm" data-act="ejemplo">Cargar ejemplo</button>':''}</div>`}`};
 
 V.caja=()=>{const cl=arr('contactos').map(c=>({...c,...saldos(c.id)}));
  const deu=cl.filter(c=>c.cobrar>0.004).sort((a,b)=>b.cobrar-a.cobrar),acr=cl.filter(c=>c.pagar>0.004).sort((a,b)=>b.pagar-a.pagar);
@@ -270,7 +271,7 @@ function formProducto(id){const p=id?S.productos[id]:{};
   <div><label for="p-pre">Precio de venta</label><input id="p-pre" inputmode="decimal" value="${esc(p.precio??'')}"></div>
   <div><label for="p-ini">Stock inicial</label><input id="p-ini" inputmode="decimal" value="${esc(p.stockIni??0)}"></div>
   <div><label for="p-min">Stock mínimo</label><input id="p-min" inputmode="decimal" value="${esc(p.stockMin??0)}"></div>
-  ${id&&ultimaCompra(id)?(u=>`<p class="note w">Última compra: ${fdate(u.fecha)} a <b>${esc(nombre(u.cid))}</b> por ${$$(u.precio)} c/u.</p>`)(ultimaCompra(id)):''}
+  ${id&&comprasDe(id).length?`<div class="w"><label>Compras de este producto</label><div class="scroll"><table class="stack"><thead><tr><th>Fecha de compra</th><th>Factura</th><th>Proveedor</th><th class="n">Cant.</th><th class="n">Costo c/u</th></tr></thead><tbody>${comprasDe(id).slice(0,8).map(c=>`<tr><td>${fdate(c.fecha)}</td><td>${esc(c.fac)||'<span class="mut">—</span>'}</td><td>${esc(nombre(c.cid))}</td><td class="n">${fq.format(c.cant)}</td><td class="n">${$$(c.precio)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
   ${id?`<p class="note w">Stock actual: <b>${fq.format(stockDe(id))} ${esc(p.unidad||'')}</b>. Las compras suman y las ventas restan automáticamente.</p>`:''}</div>`,
  ()=>{const o={...p,nombre:val('p-nom'),codigo:val('p-cod'),unidad:val('p-uni'),prov:val('p-prv'),costo:num(val('p-cos')),precio:num(val('p-pre')),stockIni:num(val('p-ini')),stockMin:num(val('p-min')),ts:p.ts||Date.now()};delete o.id;put('productos',id||uid(),o);toast('Producto guardado')},
  id&&(()=>borrarCon('productos',id,'Producto borrado')))}
@@ -294,12 +295,13 @@ function formMov(tipo,id){const m=id?S.movs[id]:{fecha:hoy(),cond:'contado',item
  const pOpts=sel=>'<option value="">Elegir producto…</option>'+opts(ps.map(p=>[p.id,p.nombre+(p.codigo?' ('+p.codigo+')':'')]),sel);
  const linea=it=>`<div class="ln"><select class="pr" aria-label="Producto">${pOpts(it.pid)}</select><input class="ca" inputmode="decimal" aria-label="Cantidad" value="${esc(it.cant)}"><input class="pu" inputmode="decimal" aria-label="Precio unitario" placeholder="Precio" value="${esc(it.precio)}"><span class="sub"></span><button type="button" class="x" data-rm aria-label="Quitar línea">✕</button></div>`;
  abrir(`${id?'Editar':'Nueva'} ${tipo}${m.n?' Nº '+esc(m.n):''}`,`<div class="f">
-  <div><label for="m-fec">Fecha</label><input id="m-fec" type="date" value="${esc(m.fecha)}"></div>
+  <div><label for="m-fec">Fecha de ${tipo}</label><input id="m-fec" type="date" value="${esc(m.fecha)}"></div>
   <div><label for="m-con">${tipo==='venta'?'Cliente':'Proveedor'}</label><select id="m-con">${tipo==='venta'?'<option value="">Consumidor final</option>':'<option value="">Sin proveedor</option>'}${opts(contactosPara(tipo),m.cid)}</select></div>
   <div class="w"><label>Productos <span class="mut" style="font-weight:400">· cantidad · precio unitario</span></label><div class="lines" id="lines">${(m.items||[]).map(linea).join('')}</div><button type="button" class="sm" id="addl">+ Agregar línea</button><p class="warn" id="m-warn"></p></div>
   <div><label for="m-cnd">Condición</label><select id="m-cnd">${opts([['contado','Contado (se ' +(tipo==='venta'?'cobra':'paga')+' ahora)'],['credito','Crédito (queda en cuenta corriente)']],m.cond)}</select></div>
   <div id="m-med-w"><label for="m-med">Medio de ${tipo==='venta'?'cobro':'pago'}</label><select id="m-med">${opts(MEDIOS.map(x=>[x,x]),m.medio||'Efectivo')}</select></div>
-  <div class="w"><label for="m-not">Nota</label><input id="m-not" value="${esc(m.nota||'')}" placeholder="Factura, remito, observaciones"></div>
+  <div><label for="m-fac">Nº de factura</label><input id="m-fac" value="${esc(m.fac||'')}" placeholder="Ej.: A-0012345"></div>
+  <div><label for="m-not">Nota</label><input id="m-not" value="${esc(m.nota||'')}" placeholder="Remito, observaciones"></div>
   <div class="w tot" id="m-tot"></div></div>`,
  ()=>{const items=[...frm.querySelectorAll('.ln')].map(r=>({pid:r.querySelector('.pr').value,cant:num(r.querySelector('.ca').value),precio:num(r.querySelector('.pu').value)})).filter(i=>i.pid&&i.cant);
   if(!items.length){$('#m-warn').textContent='Agregá al menos un producto con cantidad.';return false}
@@ -307,10 +309,10 @@ function formMov(tipo,id){const m=id?S.movs[id]:{fecha:hoy(),cond:'contado',item
   items.forEach(i=>i.costo=tipo==='venta'?num(S.productos[i.pid]&&S.productos[i.pid].costo):i.precio);
   const total=Math.round(items.reduce((a,i)=>a+i.cant*i.precio,0)*100)/100;
   const mid=id||uid();const n=m.n||(Math.max(0,...arr('movs').filter(x=>x.tipo===tipo).map(x=>num(x.n)))+1);
-  const o={tipo,n,fecha:val('m-fec')||hoy(),cid,items,total,cond,medio:val('m-med'),nota:val('m-not'),ts:m.ts||Date.now()};
+  const o={tipo,n,fecha:val('m-fec')||hoy(),cid,items,total,cond,medio:val('m-med'),fac:val('m-fac'),nota:val('m-not'),ts:m.ts||Date.now()};
   put('movs',mid,o);
   const auto=arr('pagos').find(p=>p.movId===mid);
-  if(cond==='contado'){put('pagos',auto?auto.id:uid(),{tipo:tipo==='venta'?'cobro':'pago',fecha:o.fecha,cid,monto:total,medio:o.medio,nota:(tipo==='venta'?'Venta':'Compra')+' Nº '+n,movId:mid,ts:auto?auto.ts:Date.now()})}
+  if(cond==='contado'){put('pagos',auto?auto.id:uid(),{tipo:tipo==='venta'?'cobro':'pago',fecha:o.fecha,cid,monto:total,medio:o.medio,nota:(tipo==='venta'?'Venta':'Compra')+' Nº '+n+(o.fac?' · Fact. '+o.fac:''),movId:mid,ts:auto?auto.ts:Date.now()})}
   else if(auto)del('pagos',auto.id);
   if(tipo==='compra'){for(const i of items){const p=S.productos[i.pid];if(!p)continue;const n2={...p};if(i.precio)n2.costo=i.precio;if(cid&&!p.prov)n2.prov=cid;if(n2.costo!==p.costo||n2.prov!==p.prov)put('productos',i.pid,n2)}}
   toast((tipo==='venta'?'Venta':'Compra')+' Nº '+n+' guardada')},
@@ -353,12 +355,12 @@ async function cargarEjemplo(){if(!listo)return;const d=n=>{const x=new Date();x
  const C=[['c1','Constructora del Este','cliente','21.555.012.0011','099 555 101'],['c2','Forestal San José','cliente','21.555.321.0014','098 555 202'],['c3','Distribuidora Seguridad Total','proveedor','21.555.888.0015','2555 3030'],['c4','Extintores del Sur','proveedor','21.555.444.0019','2555 4040']];
  const ops=[];P.forEach(([id,n,c,u,co,pr,ini,mn])=>ops.push(['productos','e'+id,{nombre:n,codigo:c,unidad:u,prov:id==='p5'?'ec4':'ec3',costo:co,precio:pr,stockIni:ini,stockMin:mn,ts:Date.now(),...E}]));
  C.forEach(([id,n,t,doc,tel])=>ops.push(['contactos','e'+id,{nombre:n,tipo:t,doc,tel,ts:Date.now(),...E}]));
- const mv=(id,tipo,n,dias,cid,items,cond,medio)=>{const total=items.reduce((a,i)=>a+i.cant*i.precio,0);const f=d(dias);ops.push(['movs',id,{tipo,n,fecha:f,cid,items,total,cond,medio,nota:'',ts:Date.now()-dias*864e5,...E}]);if(cond==='contado')ops.push(['pagos',id+'p',{tipo:tipo==='venta'?'cobro':'pago',fecha:f,cid,monto:total,medio,nota:(tipo==='venta'?'Venta':'Compra')+' Nº '+n,movId:id,ts:Date.now()-dias*864e5,...E}])};
+ const mv=(id,tipo,n,dias,cid,items,cond,medio,fac)=>{const total=items.reduce((a,i)=>a+i.cant*i.precio,0);const f=d(dias);ops.push(['movs',id,{tipo,n,fecha:f,cid,items,total,cond,medio,fac:fac||'',nota:'',ts:Date.now()-dias*864e5,...E}]);if(cond==='contado')ops.push(['pagos',id+'p',{tipo:tipo==='venta'?'cobro':'pago',fecha:f,cid,monto:total,medio,nota:(tipo==='venta'?'Venta':'Compra')+' Nº '+n+(fac?' · Fact. '+fac:''),movId:id,ts:Date.now()-dias*864e5,...E}])};
  const it=(pid,cant,precio,costo)=>({pid:'e'+pid,cant,precio,costo});
- mv('em1','compra',1,26,'ec3',[it('p1',30,420,420),it('p3',100,95,95)],'credito');
- mv('em2','venta',1,22,'ec1',[it('p1',20,690,420),it('p3',60,160,95)],'credito');
+ mv('em1','compra',1,26,'ec3',[it('p1',30,420,420),it('p3',100,95,95)],'credito',undefined,'A-0012345');
+ mv('em2','venta',1,22,'ec1',[it('p1',20,690,420),it('p3',60,160,95)],'credito',undefined,'A-0000101');
  mv('em3','venta',2,18,'',[it('p5',2,2450,1650)],'contado','Efectivo');
- mv('em4','compra',2,15,'ec4',[it('p5',6,1650,1650)],'contado','Transferencia');
+ mv('em4','compra',2,15,'ec4',[it('p5',6,1650,1650)],'contado','Transferencia','B-0004521');
  mv('em5','venta',3,9,'ec2',[it('p4',8,2790,1850),it('p2',4,4350,2900)],'credito');
  mv('em6','venta',4,4,'ec1',[it('p1',12,690,420),it('p4',4,2790,1850)],'contado','Transferencia');
  mv('em7','venta',5,1,'',[it('p5',3,2450,1650)],'contado','Tarjeta');
@@ -371,7 +373,7 @@ async function quitarEjemplo(){for(const c of COLS)for(const [id,o] of Object.en
 
 function csv(rows){return rows.map(r=>r.map(v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n')}
 async function exportar(k){let rows;
- if(k==='csv-venta'||k==='csv-compra'){const t=k.slice(4);rows=[['Fecha','Nº',t==='venta'?'Cliente':'Proveedor','Producto','Cantidad','Precio','Subtotal','Condición']];arr('movs').filter(m=>m.tipo===t).sort(byDate).forEach(m=>(m.items||[]).forEach(i=>rows.push([fdate(m.fecha),m.n,nombre(m.cid),prod(i.pid),i.cant,i.precio,num(i.cant)*num(i.precio),m.cond])))}
+ if(k==='csv-venta'||k==='csv-compra'){const t=k.slice(4);rows=[['Fecha','Nº','Factura',t==='venta'?'Cliente':'Proveedor','Producto','Cantidad','Precio','Subtotal','Condición']];arr('movs').filter(m=>m.tipo===t).sort(byDate).forEach(m=>(m.items||[]).forEach(i=>rows.push([fdate(m.fecha),m.n,m.fac||'',nombre(m.cid),prod(i.pid),i.cant,i.precio,num(i.cant)*num(i.precio),m.cond])))}
  else if(k==='csv-stock'){rows=[['Producto','Código','Unidad','Stock','Mínimo','Costo','Precio','Valor']];arr('productos').forEach(p=>{const s=stockDe(p.id);rows.push([p.nombre,p.codigo,p.unidad,s,p.stockMin,p.costo,p.precio,Math.max(0,s)*num(p.costo)])})}
  else{rows=[['Fecha','Tipo','Contacto','Medio','Nota','Monto']];arr('pagos').sort(byDate).forEach(p=>rows.push([fdate(p.fecha),p.tipo,nombre(p.cid),p.medio,p.nota,p.tipo==='cobro'?p.monto:-num(p.monto)]))}
  const data='﻿'+csv(rows),filename=k.slice(4)+'-'+hoy()+'.csv';
