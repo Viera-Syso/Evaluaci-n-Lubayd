@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestión · Viera Equipamentos</title>
-<meta name="claude:search" content="Sistema de gestión comercial de Viera Equipamentos: registra compras, ventas, productos con su proveedor, fecha de compra y número de factura, stock, una lista de precios con tres precios (alto, medio y bajo) calculados por porcentaje sobre el costo, cobros a clientes, pagos a proveedores, y devoluciones o cambios de mercadería que actualizan el stock. Muestra la caja, lo que falta cobrar y pagar, el valor del stock y los productos bajo mínimo, con un gráfico de cobros y pagos de los últimos 30 días. Funciona como un libro de caja, control de inventario y cuentas corrientes en una sola página.">
+<meta name="claude:search" content="Sistema de gestión comercial de Viera Equipamentos: registra compras, ventas, productos con su proveedor, fecha de compra y número de factura, stock, una lista de precios con tres precios (alto, medio y bajo) calculados por porcentaje sobre el costo, cobros a clientes, pagos a proveedores, y devoluciones o cambios de mercadería asociados a la factura de la venta, que actualizan el stock. Muestra la caja, lo que falta cobrar y pagar, el valor del stock y los productos bajo mínimo, con un gráfico de cobros y pagos de los últimos 30 días. Funciona como un libro de caja, control de inventario y cuentas corrientes en una sola página.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -185,6 +185,8 @@ const ultimaCompra=pid=>comprasDe(pid)[0]||null;
 const tipoNom=m=>m.tipo==='venta'?'Venta':m.tipo==='compra'?'Compra':m.tipo==='devolucion'?((m.items||[]).some(i=>num(i.cant)<0)?'Cambio':'Devolución'):'Ajuste de stock';
 const devsDe=vid=>arr('movs').filter(m=>m.tipo==='devolucion'&&m.ventaId===vid).sort(byDate);
 function devuelto(vid,pid,excl){let c=0;for(const d of devsDe(vid))if(d.id!==excl)for(const it of d.items||[])if(it.pid===pid&&num(it.cant)>0)c+=num(it.cant);return c}
+const ventaTxt=v=>'Venta Nº '+v.n+(v.fac?' · Fact. '+v.fac:' · sin factura')+' · '+fdate(v.fecha)+' · '+nombre(v.cid)+' · '+$$(num(v.total));
+const ncTxt=x=>x?(/^nc/i.test(x)?x:'NC '+x):'';
 const listaItems=(its,sg)=>(its||[]).filter(i=>sg*num(i.cant)>0).map(i=>fq.format(Math.abs(num(i.cant)))+' × '+esc(prod(i.pid))).join(', ');
 const prod=pid=>S.productos[pid]?S.productos[pid].nombre:'(producto borrado)';
 
@@ -221,9 +223,9 @@ function vistaMovs(tipo){const l=arr('movs').filter(m=>m.tipo===tipo).filter(m=>
  const tot=l.reduce((a,m)=>a+num(m.total),0);
  return `<div class="bar"><h2 style="margin:0">${tipo==='venta'?'Ventas':'Compras'}</h2><input type="search" id="q" placeholder="Buscar por ${tipo==='venta'?'cliente':'proveedor'}, factura o producto" value="${esc(filtro)}"><button type="button" class="${tipo==='venta'?'pri':''}" data-new="${tipo}">+ ${tipo==='venta'?'Venta':'Compra'}</button></div>
  ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Nº</th><th>Factura</th><th>${tipo==='venta'?'Cliente':'Proveedor'}</th><th>Detalle</th><th>Condición</th><th class="n">Total</th></tr></thead><tbody>${l.map(m=>`<tr class="click" data-edit="movs:${esc(m.id)}"><td style="white-space:nowrap">${fdate(m.fecha)}</td><td>${esc(m.n||'')}</td><td>${esc(m.fac||'')}</td><td>${esc(nombre(m.cid))}</td><td>${(m.items||[]).map(i=>fq.format(num(i.cant))+' × '+esc(prod(i.pid))).join(', ')}</td><td><span class="chip ${m.cond==='credito'?'c-cr':'c-ok'}">${m.cond==='credito'?'Crédito':'Contado'}</span></td><td class="n">${$$(num(m.total))}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="6"><b>${l.length} ${tipo==='venta'?'ventas':'compras'}</b></td><td class="n"><b>${$$(tot)}</b></td></tr></tfoot></table></div><p class="legend"><button type="button" class="lnk" data-act="csv-${tipo}">Exportar CSV</button></p>`:vacio()}`}
-V.ventas=()=>{const ds=arr('movs').filter(m=>m.tipo==='devolucion').filter(m=>!filtro||(nombre(m.cid)+' '+(m.items||[]).map(i=>prod(i.pid)).join(' ')).toLowerCase().includes(filtro)).sort(byDate);
+V.ventas=()=>{const ds=arr('movs').filter(m=>m.tipo==='devolucion').filter(m=>!filtro||(nombre(m.cid)+' '+(m.fac||'')+' '+(m.nc||'')+' '+(m.items||[]).map(i=>prod(i.pid)).join(' ')).toLowerCase().includes(filtro)).sort(byDate);
  const vn=id=>S.movs[id]?S.movs[id].n:'';
- return vistaMovs('venta')+`<section style="margin-top:32px"><div class="bar"><h2 style="margin:0">Devoluciones y cambios</h2><button type="button" data-act="dev">+ Devolución o cambio</button></div>${ds.length?`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Tipo</th><th>Venta</th><th>Cliente</th><th>Devolvió</th><th>Se llevó</th><th class="n">Diferencia</th></tr></thead><tbody>${ds.map(d=>`<tr class="click" data-edit="movs:${esc(d.id)}"><td style="white-space:nowrap">${fdate(d.fecha)}</td><td>${tipoNom(d)} Nº ${esc(d.n)}</td><td>Nº ${esc(vn(d.ventaId))}</td><td>${esc(nombre(d.cid))}</td><td>${listaItems(d.items,1)}${(d.items||[]).some(i=>i.sinStock)?' <span class="chip c-neg">No vuelve al stock</span>':''}</td><td>${listaItems(d.items,-1)||'<span class="mut">—</span>'}</td><td class="n ${num(d.total)<0?'neg':'pos'}">${$$(num(d.total))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No hay devoluciones ni cambios. Se registran desde aquí o abriendo una venta.</p>'}</section>`};V.compras=()=>vistaMovs('compra');
+ return vistaMovs('venta')+`<section style="margin-top:32px"><div class="bar"><h2 style="margin:0">Devoluciones y cambios</h2><button type="button" data-act="dev">+ Devolución o cambio</button></div>${ds.length?`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Tipo</th><th>Venta</th><th>Factura</th><th>Cliente</th><th>Devolvió</th><th>Se llevó</th><th class="n">Diferencia</th></tr></thead><tbody>${ds.map(d=>`<tr class="click" data-edit="movs:${esc(d.id)}"><td style="white-space:nowrap">${fdate(d.fecha)}</td><td>${tipoNom(d)} Nº ${esc(d.n)}</td><td>Nº ${esc(vn(d.ventaId))}</td><td>${esc(d.fac||(S.movs[d.ventaId]&&S.movs[d.ventaId].fac)||'')||'<span class="mut">—</span>'}${d.nc?'<br><span class="mut">'+esc(ncTxt(d.nc))+'</span>':''}</td><td>${esc(nombre(d.cid))}</td><td>${listaItems(d.items,1)}${(d.items||[]).some(i=>i.sinStock)?' <span class="chip c-neg">No vuelve al stock</span>':''}</td><td>${listaItems(d.items,-1)||'<span class="mut">—</span>'}</td><td class="n ${num(d.total)<0?'neg':'pos'}">${$$(num(d.total))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No hay devoluciones ni cambios. Se registran desde aquí o abriendo una venta.</p>'}</section>`};V.compras=()=>vistaMovs('compra');
 
 V.precios=()=>{const l=arr('productos').filter(p=>!filtro||(p.nombre+' '+(p.codigo||'')+' '+provDe(p)).toLowerCase().includes(filtro)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
  return `<div class="bar"><div><h2 style="margin:0">Lista de precios</h2><p class="note">Al ${fdate(hoy())} · ${arr('productos').length} productos</p></div><input type="search" id="q" placeholder="Buscar producto, código o proveedor" value="${esc(filtro)}"><span class="acts"><label class="tg"><input type="checkbox" id="iva"${conIva?' checked':''}> Con IVA 22 %</label><button type="button" class="sm" data-act="margenes">Porcentajes</button><select id="lc" aria-label="Lista a copiar" style="width:auto;min-height:36px;padding:4px 8px">${opts(LISTAS.map(([k,l])=>[k,l]),listaCopia)}</select><button type="button" class="sm" data-act="copiar-precios">Copiar</button></span></div>
@@ -330,7 +332,7 @@ function formMov(tipo,id){const m=id?S.movs[id]:{fecha:hoy(),cond:'contado',item
   <div><label for="m-fac">Nº de factura</label><input id="m-fac" value="${esc(m.fac||'')}" placeholder="Ej.: A-0012345"></div>
   <div><label for="m-not">Nota</label><input id="m-not" value="${esc(m.nota||'')}" placeholder="Remito, observaciones"></div>
   <div class="w tot" id="m-tot"></div>
-  ${tipo==='venta'&&id?`<div class="w panel">${devsDe(id).length?`<p style="margin:0 0 8px"><b>Devoluciones y cambios de esta venta:</b> ${devsDe(id).map(d=>esc(tipoNom(d))+' Nº '+esc(d.n)+' del '+fdate(d.fecha)).join(', ')}</p>`:''}<button type="button" class="sm" data-devde="${esc(id)}">Registrar devolución o cambio</button></div>`:''}</div>`,
+  ${tipo==='venta'&&id?`<div class="w panel">${devsDe(id).length?`<p style="margin:0 0 8px"><b>Devoluciones y cambios de esta venta:</b> ${devsDe(id).map(d=>esc(tipoNom(d))+' Nº '+esc(d.n)+' del '+fdate(d.fecha)+(d.nc?' ('+esc(ncTxt(d.nc))+')':'')).join(', ')}</p>`:''}<button type="button" class="sm" data-devde="${esc(id)}">Registrar devolución o cambio</button></div>`:''}</div>`,
  ()=>{const items=[...frm.querySelectorAll('.ln')].map(r=>({pid:r.querySelector('.pr').value,cant:num(r.querySelector('.ca').value),precio:num(r.querySelector('.pu').value)})).filter(i=>i.pid&&i.cant);
   if(!items.length){$('#m-warn').textContent='Agregá al menos un producto con cantidad.';return false}
   const cid=val('m-con'),cond=val('m-cnd');if(cond==='credito'&&!cid){$('#m-warn').textContent='Para vender o comprar a crédito elegí '+(tipo==='venta'?'un cliente.':'un proveedor.');return false}
@@ -389,7 +391,10 @@ function formDev(ventaId,id){const d=id?S.movs[id]:null;if(d)ventaId=d.ventaId;
  const filas=()=>{const v=S.movs[vid];const g={};for(const it of v.items||[]){if(!g[it.pid])g[it.pid]={cant:0,precio:num(it.precio),costo:num(it.costo)};g[it.pid].cant+=num(it.cant)}
   return Object.entries(g).map(([pid,x])=>{const ya=devuelto(vid,pid,id),max=Math.max(0,x.cant-ya);return `<div class="dv"><div><b>${esc(prod(pid))}</b><br><span class="mut">Vendidos ${fq.format(x.cant)}${ya?' · ya devueltos '+fq.format(ya):''} · ${$$(x.precio)} c/u</span></div><input class="dc" inputmode="decimal" aria-label="Cantidad que devuelve" data-pid="${esc(pid)}" data-precio="${x.precio}" data-costo="${x.costo}" data-max="${max}" value="${pre[pid]||0}"${max||pre[pid]?'':' disabled'}></div>`}).join('')};
  abrir(`${d?'Editar':'Nueva'} devolución o cambio${d?' Nº '+esc(d.n):''}`,`<div class="f">
-  <div class="w"><label for="d-ven">Venta original</label><select id="d-ven"${d?' disabled':''}>${opts(ventas.map(v=>[v.id,'Venta Nº '+v.n+' · '+fdate(v.fecha)+' · '+nombre(v.cid)+' · '+$$(num(v.total))]),vid)}</select></div>
+  ${d?'':`<div class="w"><label for="d-bus">Buscar la venta por Nº de factura o cliente</label><input id="d-bus" type="search" placeholder="Ej.: A-0000101" autocomplete="off"></div>`}
+  <div class="w"><label for="d-ven">Venta original</label><select id="d-ven"${d?' disabled':''}>${opts(ventas.map(v=>[v.id,ventaTxt(v)]),vid)}</select></div>
+  <div><label for="d-vfac">Factura de la venta</label><input id="d-vfac" placeholder="Nº de factura original"></div>
+  <div><label for="d-nc">Nº de nota de crédito <span class="mut" style="font-weight:400">· si emitís una</span></label><input id="d-nc" value="${esc(d?d.nc||'':'')}" placeholder="Ej.: NC-000045"></div>
   <div><label for="d-fec">Fecha</label><input id="d-fec" type="date" value="${esc(d?d.fecha:hoy())}"></div>
   <div><label for="d-not">Motivo</label><input id="d-not" list="dmot" value="${esc(d?d.nota||'':'')}" placeholder="Talle, falla, no lo necesitaba…"><datalist id="dmot"><option>Cambio de talle</option><option>Producto fallado</option><option>Se equivocó de modelo</option><option>Ya no lo necesita</option></datalist></div>
   <div class="w"><label>¿Qué devuelve? <span class="mut" style="font-weight:400">· cantidad de cada producto</span></label><div id="d-dev" class="lines">${filas()}</div>
@@ -399,7 +404,7 @@ function formDev(ventaId,id){const d=id?S.movs[id]:null;if(d)ventaId=d.ventaId;
   <div id="d-liq"><label for="d-cnd" id="d-cndl">Diferencia</label><select id="d-cnd"><option value="contado"></option><option value="credito"></option></select></div>
   <div id="d-medw"><label for="d-med">Medio</label><select id="d-med">${opts(MEDIOS.map(x=>[x,x]),d&&d.medio||'Efectivo')}</select></div>
   <p class="warn w" id="d-warn"></p></div>`,
- ()=>{const v=S.movs[vid];const stk=frm.querySelector('#d-stk').checked;const items=[];let err='';
+ ()=>{const v=S.movs[vid];if(!v){$('#d-warn').textContent='Elegí la venta original.';return false}const stk=frm.querySelector('#d-stk').checked;const items=[];let err='';
   frm.querySelectorAll('.dc').forEach(i=>{const c=num(i.value);if(c>0){if(c>num(i.dataset.max)+1e-9)err='No puede devolver más de lo que compró ('+prod(i.dataset.pid)+': máximo '+fq.format(num(i.dataset.max))+').';items.push({pid:i.dataset.pid,cant:c,precio:num(i.dataset.precio),costo:num(i.dataset.costo),...(stk?{}:{sinStock:true})})}});
   frm.querySelectorAll('#d-lines .ln').forEach(r=>{const pid=r.querySelector('.pr').value,c=num(r.querySelector('.ca').value);if(pid&&c>0)items.push({pid,cant:-c,precio:num(r.querySelector('.pu').value),costo:num(S.productos[pid]&&S.productos[pid].costo)})});
   if(err){$('#d-warn').textContent=err;return false}
@@ -407,13 +412,15 @@ function formDev(ventaId,id){const d=id?S.movs[id]:null;if(d)ventaId=d.ventaId;
   const total=Math.round(items.reduce((a,i)=>a-num(i.cant)*num(i.precio),0)*100)/100;const cond=val('d-cnd');const cid=v.cid||'';
   if(cond==='credito'&&total!==0&&!cid){$('#d-warn').textContent='La venta fue a consumidor final: la diferencia se tiene que '+(total>0?'cobrar':'reintegrar')+' en el momento.';return false}
   const mid=id||uid();const n=d?d.n:(Math.max(0,...arr('movs').filter(x=>x.tipo==='devolucion').map(x=>num(x.n)))+1);
-  const o={tipo:'devolucion',n,ventaId:vid,fecha:val('d-fec')||hoy(),cid,items,total,cond,medio:val('d-med'),nota:val('d-not'),ts:d?d.ts:Date.now()};
+  const vfac=val('d-vfac');if(vfac!==(v.fac||''))put('movs',vid,{...v,fac:vfac});
+  const o={tipo:'devolucion',n,ventaId:vid,fac:vfac,nc:val('d-nc'),fecha:val('d-fec')||hoy(),cid,items,total,cond,medio:val('d-med'),nota:val('d-not'),ts:d?d.ts:Date.now()};
   put('movs',mid,o);const auto=arr('pagos').find(p=>p.movId===mid);
-  if(cond==='contado'&&total!==0)put('pagos',auto?auto.id:uid(),{tipo:'cobro',fecha:o.fecha,cid,monto:total,medio:o.medio,nota:tipoNom(o)+' Nº '+n+' (venta Nº '+v.n+')',movId:mid,ts:auto?auto.ts:Date.now()});
+  if(cond==='contado'&&total!==0)put('pagos',auto?auto.id:uid(),{tipo:'cobro',fecha:o.fecha,cid,monto:total,medio:o.medio,nota:tipoNom(o)+' Nº '+n+' · venta Nº '+v.n+(vfac?' · Fact. '+vfac:'')+(o.nc?' · '+ncTxt(o.nc):''),movId:mid,ts:auto?auto.ts:Date.now()});
   else if(auto)del('pagos',auto.id);
   toast(tipoNom(o)+' Nº '+n+' guardado: stock actualizado')},
  d&&(()=>{const auto=arr('pagos').find(p=>p.movId===id);const bk=[['movs',id,S.movs[id]]];if(auto)bk.push(['pagos',auto.id,S.pagos[auto.id]]);bk.forEach(([c,k])=>del(c,k));toast('Devolución borrada',()=>bk.forEach(([c,k,o])=>put(c,k,o)))}));
  if(d)frm.querySelector('#d-cnd').value=d.cond||'contado';
+ {const f=frm.querySelector('#d-vfac');f.value=d?(d.fac??S.movs[vid].fac??''):(S.movs[vid].fac||'');if(!f.value)f.placeholder='La venta no tiene factura: cargala acá'}
  const listaCli=()=>{const v=S.movs[vid];return v.lista||(v.cid&&S.contactos[v.cid]&&S.contactos[v.cid].lista)||'medio'};
  const upd=()=>{let dev=0,ent=0,w='';frm.querySelectorAll('.dc').forEach(i=>{const c=num(i.value);dev+=c*num(i.dataset.precio);if(c>num(i.dataset.max)+1e-9)w='No puede devolver más de lo que compró.'});
   frm.querySelectorAll('#d-lines .ln').forEach(r=>{const pid=r.querySelector('.pr').value,c=num(r.querySelector('.ca').value),p=num(r.querySelector('.pu').value);ent+=c*p;r.querySelector('.sub').textContent=$$(c*p);if(pid&&c>stockDe(pid)+(d?-(d.items||[]).filter(i=>i.pid===pid&&num(i.cant)<0).reduce((a,i)=>a+num(i.cant),0):0)+(frm.querySelector('#d-stk').checked?num((frm.querySelector('.dc[data-pid="'+pid+'"]')||{}).value):0))w='Atención: '+prod(pid)+' no tiene stock suficiente.'});
@@ -422,7 +429,10 @@ function formDev(ventaId,id){const d=id?S.movs[id]:null;if(d)ventaId=d.ventaId;
   const sel=frm.querySelector('#d-cnd');sel.options[0].textContent=dif>0?'Paga la diferencia ahora':'Se le reintegra el dinero ahora';sel.options[1].textContent=dif>0?'Se carga a su cuenta corriente':'Queda a favor en su cuenta';sel.options[1].disabled=!cli;if(!cli)sel.value='contado';
   $('#d-cndl').textContent=dif>0?'Cómo paga la diferencia':'Cómo se le devuelve';
   $('#d-liq').style.display=Math.abs(dif)>0.004?'':'none';$('#d-medw').style.display=Math.abs(dif)>0.004&&sel.value==='contado'?'':'none';$('#d-warn').textContent=w};
- frm.oninput=frm.onchange=e=>{if(e.target.id==='d-ven'){vid=e.target.value;for(const k in pre)delete pre[k];$('#d-dev').innerHTML=filas()}const r=e.target.closest('#d-lines .ln');if(r&&e.target.classList.contains('pr')){const p=S.productos[e.target.value];if(p)r.querySelector('.pu').value=preciosDe(p)[listaCli()]}upd()};
+ const setFac=()=>{const f=frm.querySelector('#d-vfac');f.value=S.movs[vid].fac||'';$('#d-vfac').placeholder=S.movs[vid].fac?'':'La venta no tiene factura: cargala acá'};
+ const cambiaVenta=nv=>{if(!nv||nv===vid)return;vid=nv;for(const k in pre)delete pre[k];$('#d-dev').innerHTML=filas();setFac()};
+ frm.oninput=frm.onchange=e=>{if(e.target.id==='d-bus'){const q=e.target.value.toLowerCase().trim();const vs=ventas.filter(v=>!q||(ventaTxt(v)).toLowerCase().includes(q));const sel=$('#d-ven');sel.innerHTML=vs.length?opts(vs.map(v=>[v.id,ventaTxt(v)]),vs.some(v=>v.id===vid)?vid:vs[0].id):'<option value="">Ninguna venta coincide</option>';cambiaVenta(sel.value)}
+  if(e.target.id==='d-ven')cambiaVenta(e.target.value);const r=e.target.closest('#d-lines .ln');if(r&&e.target.classList.contains('pr')){const p=S.productos[e.target.value];if(p)r.querySelector('.pu').value=preciosDe(p)[listaCli()]}upd()};
  $('#d-add').onclick=()=>{$('#d-lines').insertAdjacentHTML('beforeend',lineaC({pid:'',cant:1,precio:''}));upd()};
  $('#d-lines').onclick=e=>{if(e.target.closest('[data-rm]')){e.target.closest('.ln').remove();upd()}};
  upd()}
@@ -448,10 +458,10 @@ async function cargarEjemplo(){if(!listo)return;const d=n=>{const x=new Date();x
  mv('em2','venta',1,22,'ec1',[it('p1',20,690,420),it('p3',60,160,95)],'credito',undefined,'A-0000101');
  mv('em3','venta',2,18,'',[it('p5',2,2450,1650)],'contado','Efectivo');
  mv('em4','compra',2,15,'ec4',[it('p5',6,1650,1650)],'contado','Transferencia','B-0004521');
- mv('em5','venta',3,9,'ec2',[it('p4',8,2790,1850),it('p2',4,4350,2900)],'credito');
+ mv('em5','venta',3,9,'ec2',[it('p4',8,2790,1850),it('p2',4,4350,2900)],'credito',undefined,'A-0000103');
  mv('em6','venta',4,4,'ec1',[it('p1',12,690,420),it('p4',4,2790,1850)],'contado','Transferencia');
  mv('em7','venta',5,1,'',[it('p5',3,2450,1650)],'contado','Tarjeta');
- ops.push(['movs','ed1',{tipo:'devolucion',n:1,ventaId:'em5',fecha:d(6),cid:'ec2',items:[{pid:'ep4',cant:1,precio:2790,costo:1850},{pid:'ep5',cant:-1,precio:2450,costo:1650}],total:-340,cond:'credito',medio:'',nota:'Se equivocó de modelo',ts:Date.now()-6*864e5,...E}]);
+ ops.push(['movs','ed1',{tipo:'devolucion',n:1,ventaId:'em5',fac:'A-0000103',nc:'NC-000012',fecha:d(6),cid:'ec2',items:[{pid:'ep4',cant:1,precio:2790,costo:1850},{pid:'ep5',cant:-1,precio:2450,costo:1650}],total:-340,cond:'credito',medio:'',nota:'Se equivocó de modelo',ts:Date.now()-6*864e5,...E}]);
  ops.push(['pagos','eg1',{tipo:'cobro',fecha:d(12),cid:'ec1',monto:10000,medio:'Transferencia',nota:'Entrega a cuenta',ts:Date.now()-12*864e5,...E}]);
  ops.push(['pagos','eg2',{tipo:'pago',fecha:d(7),cid:'ec3',monto:12000,medio:'Cheque',nota:'Cheque Nº 1042',ts:Date.now()-7*864e5,...E}]);
  ops.push(['pagos','eg3',{tipo:'cobro',fecha:d(3),cid:'ec2',monto:20000,medio:'Efectivo',nota:'',ts:Date.now()-3*864e5,...E}]);
