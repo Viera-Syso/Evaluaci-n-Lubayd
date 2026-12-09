@@ -171,7 +171,7 @@ function desde(){const d=new Date();if(rango==='mes')return dstr(new Date(d.getF
 function resultado(){const f=desde();let ven=0,costo=0,com=0;for(const m of Object.values(S.movs)){if((m.fecha||'')<f)continue;if(m.tipo==='venta'){ven+=num(m.total);for(const it of m.items||[])costo+=num(it.cant)*num(it.costo)}if(m.tipo==='compra')com+=num(m.total)}return{ven,costo,com,margen:ven-costo}}
 const nombre=cid=>cid&&S.contactos[cid]?S.contactos[cid].nombre:'Consumidor final';
 const LISTAS=[['alto','Precio alto','pctA'],['medio','Precio medio','pctM'],['bajo','Precio bajo','pctB']];
-const DEF={pctA:60,pctM:45,pctB:30,red:1};
+const DEF={pctA:60,pctM:50,pctB:40,red:1};
 const cfg=()=>({...DEF,...(S.config.general||{})});
 const tienePct=v=>v!==undefined&&v!==null&&v!=='';
 function pctsDe(p){const c=cfg();return LISTAS.map(([,, k])=>tienePct(p[k])?num(p[k]):num(c[k]))}
@@ -372,7 +372,7 @@ function formAjuste(pid){const p=S.productos[pid];
  ()=>{const c=num(val('a-can'));if(!c)return false;put('movs',uid(),{tipo:'ajuste',fecha:val('a-fec')||hoy(),items:[{pid,cant:c,precio:0,costo:num(p.costo)}],total:0,nota:val('a-mot')||'Ajuste de stock',ts:Date.now()});toast('Stock ajustado')})}
 
 function formMargenes(){const c=cfg();
- abrir('Porcentajes de ganancia',`<p class="note" style="margin:0 0 12px">Se suman al costo de cada producto para calcular sus tres precios. Ejemplo: costo $ 1.000 con 45 % = $ 1.450. Un producto con porcentaje propio en su ficha usa el suyo.</p><div class="pgrid">${LISTAS.map(([k,l,f])=>`<div class="pcell"><label for="g-${f}">${l}</label><div class="pin"><input id="g-${f}" inputmode="decimal" value="${esc(c[f])}"><span>%</span></div><b id="gv-${k}"></b></div>`).join('')}</div>
+ abrir('Porcentajes de ganancia',`<p class="note" style="margin:0 0 12px">Se suman al costo de cada producto para calcular sus tres precios. Ejemplo: costo $ 1.000 con 50 % = $ 1.500. Un producto con porcentaje propio en su ficha usa el suyo.</p><div class="pgrid">${LISTAS.map(([k,l,f])=>`<div class="pcell"><label for="g-${f}">${l}</label><div class="pin"><input id="g-${f}" inputmode="decimal" value="${esc(c[f])}"><span>%</span></div><b id="gv-${k}"></b></div>`).join('')}</div>
  <div style="margin-top:16px;max-width:320px"><label for="g-red">Redondear precios hacia arriba a</label><select id="g-red">${opts([['0','No redondear (centésimos)'],['1','$ 1'],['5','$ 5'],['10','$ 10'],['50','$ 50'],['100','$ 100']],String(c.red))}</select></div>`,
  ()=>{const o={pctA:num(val('g-pctA')),pctM:num(val('g-pctM')),pctB:num(val('g-pctB')),red:num(val('g-red'))};put('config','general',o);
   arr('productos').forEach(p=>{const pr=preciosDe(p).medio;if(num(p.costo)&&pr!==num(p.precio))put('productos',p.id,{...S.productos[p.id],precio:pr})});toast('Porcentajes guardados: precios actualizados')});
