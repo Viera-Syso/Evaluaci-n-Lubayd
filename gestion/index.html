@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestión · Viera Equipamentos</title>
-<meta name="claude:search" content="Sistema de gestión comercial de Viera Equipamentos: registra compras, ventas, stock de productos, cobros a clientes y pagos a proveedores. Muestra la caja, lo que falta cobrar y pagar, el valor del stock y los productos bajo mínimo, con un gráfico de cobros y pagos de los últimos 30 días. Funciona como un libro de caja, control de inventario y cuentas corrientes en una sola página.">
+<meta name="claude:search" content="Sistema de gestión comercial de Viera Equipamentos: registra compras, ventas, stock de productos, una lista de precios, cobros a clientes y pagos a proveedores. Muestra la caja, lo que falta cobrar y pagar, el valor del stock y los productos bajo mínimo, con un gráfico de cobros y pagos de los últimos 30 días. Funciona como un libro de caja, control de inventario y cuentas corrientes en una sola página.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -90,6 +90,10 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) 90px 120px 110px 40px;gap:8px;align-items:center}
 .ln .sub{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .x{min-height:40px;width:40px;padding:0;border-width:1.5px;border-radius:20px}
+.tg{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin:0;min-height:44px;cursor:pointer}
+.tg input{width:20px;height:20px;min-height:0;accent-color:var(--blue)}
+.precios .pz{font-size:18px;font-weight:800}
+.precios .pz::before{font-size:14px;font-weight:400}
 .tot{font-size:28px;font-weight:800;text-align:right;margin-top:8px;font-variant-numeric:tabular-nums}
 .warn{color:var(--red);font-size:14px;margin:6px 0 0}
 .empty{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:12px}
@@ -116,7 +120,7 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
     </div>
   </div>
   <nav id="nav">
-    <a href="#resumen">Resumen</a><a href="#ventas">Ventas</a><a href="#compras">Compras</a><a href="#stock">Stock</a><a href="#caja">Cobros y pagos</a><a href="#contactos">Clientes y proveedores</a>
+    <a href="#resumen">Resumen</a><a href="#precios">Lista de precios</a><a href="#ventas">Ventas</a><a href="#compras">Compras</a><a href="#stock">Stock</a><a href="#caja">Cobros y pagos</a><a href="#contactos">Clientes y proveedores</a>
   </nav>
 </div></header>
 <main class="wrap" id="main"></main>
@@ -127,6 +131,8 @@ dialog::backdrop{background:rgba(10,14,20,.5)}
 const COLS=['productos','contactos','movs','pagos'];
 const S={productos:{},contactos:{},movs:{},pagos:{}};
 let db=null,listo=false,soloLectura=false,view='resumen',filtro='',rango='mes';
+let conIva=false;try{conIva=localStorage.getItem('gc-iva')==='1'}catch(e){}
+const IVA=0.22;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
@@ -194,6 +200,10 @@ function vistaMovs(tipo){const l=arr('movs').filter(m=>m.tipo===tipo).filter(m=>
  return `<div class="bar"><h2 style="margin:0">${tipo==='venta'?'Ventas':'Compras'}</h2><input type="search" id="q" placeholder="Buscar por ${tipo==='venta'?'cliente':'proveedor'}, número o producto" value="${esc(filtro)}"><button type="button" class="${tipo==='venta'?'pri':''}" data-new="${tipo}">+ ${tipo==='venta'?'Venta':'Compra'}</button></div>
  ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Nº</th><th>${tipo==='venta'?'Cliente':'Proveedor'}</th><th>Detalle</th><th>Condición</th><th class="n">Total</th></tr></thead><tbody>${l.map(m=>`<tr class="click" data-edit="movs:${esc(m.id)}"><td>${fdate(m.fecha)}</td><td>${esc(m.n||'')}</td><td>${esc(nombre(m.cid))}</td><td>${(m.items||[]).map(i=>fq.format(num(i.cant))+' × '+esc(prod(i.pid))).join(', ')}</td><td><span class="chip ${m.cond==='credito'?'c-cr':'c-ok'}">${m.cond==='credito'?'Crédito':'Contado'}</span></td><td class="n">${$$(num(m.total))}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="5"><b>${l.length} ${tipo==='venta'?'ventas':'compras'}</b></td><td class="n"><b>${$$(tot)}</b></td></tr></tfoot></table></div><p class="legend"><button type="button" class="lnk" data-act="csv-${tipo}">Exportar CSV</button></p>`:vacio()}`}
 V.ventas=()=>vistaMovs('venta');V.compras=()=>vistaMovs('compra');
+
+V.precios=()=>{const l=arr('productos').filter(p=>!filtro||(p.nombre+' '+(p.codigo||'')).toLowerCase().includes(filtro)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ return `<div class="bar"><div><h2 style="margin:0">Lista de precios</h2><p class="note">Al ${fdate(hoy())} · ${arr('productos').length} productos</p></div><input type="search" id="q" placeholder="Buscar producto o código" value="${esc(filtro)}"><span class="acts"><label class="tg"><input type="checkbox" id="iva"${conIva?' checked':''}> Mostrar con IVA 22 %</label><button type="button" class="sm" data-act="copiar-precios">Copiar lista</button></span></div>
+ ${l.length?`<div class="scroll"><table class="stack precios"><thead><tr><th>Producto</th><th>Código</th><th>Unidad</th><th>Disponible</th><th class="n">Precio</th>${conIva?'<th class="n">Con IVA</th>':''}</tr></thead><tbody>${l.map(p=>{const s=stockDe(p.id),pr=num(p.precio);const st=s<=0?'<span class="chip c-neg">Sin stock</span>':s<=num(p.stockMin)?`<span class="chip c-low">Quedan ${fq.format(s)}</span>`:`<span class="chip c-ok">${fq.format(s)}</span>`;return `<tr class="click" data-edit="productos:${esc(p.id)}"><td><b>${esc(p.nombre)}</b></td><td>${esc(p.codigo||'')}</td><td>${esc(p.unidad||'')}</td><td>${st}</td><td class="n pz">${pr?$$(pr):'<span class="mut">Sin precio</span>'}</td>${conIva?`<td class="n pz">${pr?$$(pr*(1+IVA)):''}</td>`:''}</tr>`}).join('')}</tbody></table></div><p class="note">Tocá un producto para cambiar su precio.</p>`:`<div class="empty"><p>${listo?(filtro?'Ningún producto coincide con la búsqueda.':'No hay productos cargados.'):'Cargando datos…'}</p>${listo&&!filtro?'<button type="button" class="sm" data-act="prod">+ Producto</button>':''}</div>`}`};
 
 V.stock=()=>{const l=arr('productos').filter(p=>!filtro||(p.nombre+' '+(p.codigo||'')).toLowerCase().includes(filtro)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
  return `<div class="bar"><h2 style="margin:0">Stock</h2><input type="search" id="q" placeholder="Buscar producto o código" value="${esc(filtro)}"><button type="button" class="pri" data-act="prod">+ Producto</button></div>
@@ -373,8 +383,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-new],[data
  else if(t.dataset.edit){const [c,id]=t.dataset.edit.split(':');const o=S[c][id];if(!o)return;if(c==='productos')formProducto(id);else if(c==='contactos')formContacto(id);else if(c==='movs'){if(o.tipo==='ajuste'){const b=o;del('movs',id);toast('Ajuste de stock borrado',()=>put('movs',id,b))}else formMov(o.tipo,id)}else formPago(o.tipo,id)}
  else if(t.dataset.aj){e.stopPropagation();formAjuste(t.dataset.aj)}
  else if(t.dataset.r){rango=t.dataset.r;render()}
- else{const a=t.dataset.act;if(a==='prod')formProducto();else if(a==='cont')formContacto(null,view==='compras'?'proveedor':'cliente');else if(a==='ejemplo')cargarEjemplo();else if(a==='quitar')quitarEjemplo();else if(a.startsWith('csv'))exportar(a)}},true);
+ else{const a=t.dataset.act;if(a==='prod')formProducto();else if(a==='cont')formContacto(null,view==='compras'?'proveedor':'cliente');else if(a==='ejemplo')cargarEjemplo();else if(a==='quitar')quitarEjemplo();else if(a==='copiar-precios')copiarPrecios();else if(a.startsWith('csv'))exportar(a)}},true);
 document.addEventListener('input',e=>{if(e.target.id==='q'){filtro=e.target.value.toLowerCase().trim();render()}});
+document.addEventListener('change',e=>{if(e.target.id==='iva'){conIva=e.target.checked;try{localStorage.setItem('gc-iva',conIva?'1':'0')}catch(x){}render()}});
+async function copiarPrecios(){const l=arr('productos').filter(p=>num(p.precio)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ const txt='Lista de precios · Viera Equipamentos · '+fdate(hoy())+'\n'+(conIva?'Precios con IVA incluido\n':'Precios sin IVA\n')+'\n'+l.map(p=>p.nombre+(p.unidad?' ('+p.unidad+')':'')+': '+$$(num(p.precio)*(conIva?1+IVA:1))).join('\n');
+ try{await navigator.clipboard.writeText(txt);toast('Lista copiada: pegala en WhatsApp o en un correo.')}catch(e){toast('No se pudo copiar desde este navegador.')}}
 
 /* ---------- inicio ---------- */
 function pie(){const f=document.getElementById('pie');if(!f)return;const hay=COLS.some(c=>Object.values(S[c]).some(o=>o.ejemplo));f.innerHTML=hay?'Estás viendo datos de ejemplo. <button type="button" class="lnk" data-act="quitar">Quitar datos de ejemplo</button>':''}
