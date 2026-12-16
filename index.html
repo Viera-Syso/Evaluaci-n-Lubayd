@@ -377,7 +377,7 @@ function kRender(){
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.q,j=+b.dataset.o;K.resp[i]=j;
       b.parentElement.querySelectorAll('.opt').forEach(x=>{const on=+x.dataset.o===j;x.classList.toggle('sel',on);x.querySelector('.bx').textContent=on?'X':''});upd()});
     $('#kNext').onclick=()=>{const bad=t.preguntas.map((q,i)=>ok(i)?-1:i).filter(i=>i>=0),score=tot-bad.length;
-      if(K.primer==null)K.primer=score;K.intentos=(K.intentos||0)+1;
+      if(K.primer==null){K.primer=score;K.resp1=[...K.resp]}K.intentos=(K.intentos||0)+1;
       if(!bad.length){K.step='firma';kRender();scrollTo(0,0);return}
       K.checked=true;K.bad=bad;K.score=score;kRender();const el=document.getElementById('q'+bad[0]);if(el)el.scrollIntoView({block:'start'})};
   }else if(K.step==='firma'){
@@ -392,9 +392,9 @@ function kRender(){
     if($('#kDatos'))$('#kDatos').onclick=()=>{pad.stop();K.step='datos';kRender();scrollTo(0,0)};
     $('#kSave').onclick=async()=>{const b=$('#kSave');b.disabled=true;b.textContent='Guardando…';
       const pts=t.preguntas.reduce((a,q,i)=>a+(K.resp[i]===q.c?1:0),0),tot=t.preguntas.length;
-      const d={sesionId:K.sid,tema:tid,nombre:K.nombre,ci:K.ci,empresa:K.empresa,resp:K.resp,puntaje:pts,total:tot,primer:K.primer,intentos:K.intentos,aprobado:t.aprobPrimer?aprob(K.primer??pts,tot):aprob(pts,tot),firma:pad.data(),ts:Date.now()};
+      const d={sesionId:K.sid,tema:tid,nombre:K.nombre,ci:K.ci,empresa:K.empresa,resp:K.resp,...(t.aprobPrimer&&K.resp1?{resp1:K.resp1}:{}),puntaje:pts,total:tot,primer:K.primer,intentos:K.intentos,aprobado:t.aprobPrimer?aprob(K.primer??pts,tot):aprob(pts,tot),firma:pad.data(),ts:Date.now()};
       try{if(local)parts.push({id:'l'+d.ts,...d});else{const ref=K.redo?db.doc('participantes/'+K.redo):db.collection('participantes').doc();await ref.set(d)}pad.stop();K.done.push(d);
-        if(K.qi<n-1){K.qi++;K.resp=Array(tema(K.queue[K.qi]).preguntas.length).fill(-1);K.checked=false;K.bad=[];K.primer=null;K.intentos=0;K.flash=`Guardada: ${t.short}. Sigue la capacitación ${K.qi+1} de ${n}.`;K.step='leer'}else{K.step='listo';if(local)kSend()}
+        if(K.qi<n-1){K.qi++;K.resp=Array(tema(K.queue[K.qi]).preguntas.length).fill(-1);K.checked=false;K.bad=[];K.primer=null;K.resp1=null;K.intentos=0;K.flash=`Guardada: ${t.short}. Sigue la capacitación ${K.qi+1} de ${n}.`;K.step='leer'}else{K.step='listo';if(local)kSend()}
         kRender();scrollTo(0,0)}
       catch(e){b.disabled=false;b.textContent=K.qi<n-1?'Firmar y seguir →':'Firmar y finalizar';toast(e.code==='quota_exceeded'?'Se llenó el espacio de la app: borrá jornadas viejas.':'No se pudo guardar. Probá de nuevo.')}};
   }else{
@@ -574,7 +574,7 @@ function pdfCert(doc,t,p){const W=297,H=210,NV=[2,26,51],AC=[12,68,124],GR=[91,1
 /* PDF: Reg045 */
 function pdf045(doc,s,tid,ps,fill){
   const t=tema(tid),L=20,W=170,p0=doc.getNumberOfPages();
-  const head=()=>{doc.addImage(LOGO,'JPEG',L,9,31,20);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Cód: Reg045',165,14);doc.text('Rev: 8',165,20)};
+  const head=()=>{if(t.vieraLogo)doc.addImage(VNL,'PNG',L,13,44,11.1);else doc.addImage(LOGO,'JPEG',L,9,31,20);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Cód: Reg045',165,14);doc.text('Rev: 8',165,20)};
   head();let y=38;doc.setFont('helvetica','bold');doc.setFontSize(10.5);
   doc.splitTextToSize('Registro de Asistencias a Cursos, Toma de Conocimiento, (Toma de Conciencia) y Entrenamiento.',150).forEach(l=>{doc.text(l,105,y,{align:'center'});y+=5});y+=4;
   const field=(lab,val,sz=9.5)=>{doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(lab,L,y);const lw=doc.getTextWidth(lab)+2;doc.setFontSize(sz);doc.setFont('helvetica','normal');const ls=doc.splitTextToSize(val||'',W-lw);ls.forEach((l,i)=>doc.text(l,L+lw,y+i*4.4));y+=Math.max(1,ls.length)*4.4+3};
@@ -590,22 +590,22 @@ function pdf045(doc,s,tid,ps,fill){
   if(y+40>282){doc.addPage();head();y=40}y+=12;doc.setFontSize(10);doc.text('Firma del instructor:',L,y);
   if(isSig(cfg.firma))doc.addImage(cfg.firma,'PNG',L,y+2,51,17);doc.line(L,y+20,L+60,y+20);doc.setFontSize(8);doc.text(INSTR.nombre,L,y+24);doc.text(INSTR.titulo,L,y+28);
   const n=doc.getNumberOfPages();
-  for(let i=p0;i<=n;i++){doc.setPage(i);doc.setFontSize(9);doc.text(`Página ${i-p0+1} de ${n-p0+1}`,190,290,{align:'right'});if(t.vieraLogo)doc.addImage(VNL,'PNG',20,284,24,6.06)}
+  for(let i=p0;i<=n;i++){doc.setPage(i);doc.setFontSize(9);doc.text(`Página ${i-p0+1} de ${n-p0+1}`,190,290,{align:'right'})}
   doc.setPage(n);
 }
 /* PDF: Reg072 */
 function pdf072(doc,s,tid,p){
   const t=tema(tid),L=20;let y=12;
-  if(t.vieraLogo)doc.addImage(VNL,'PNG',L,284,24,6.06);doc.setLineWidth(0.3);doc.rect(L,y,40,26);doc.rect(L+40,y,90,26);doc.rect(L+130,y,40,26);doc.line(L+130,y+15,L+170,y+15);
-  doc.addImage(LOGO,'JPEG',L+5,y+3,30,19.3);doc.setFont('helvetica','bold');if(t.h072){doc.setFontSize(11.5);if(doc.getTextWidth(t.h072)<=86){doc.text(t.h072,L+85,y+8,{align:'center'});doc.setFontSize(10);const sl=doc.splitTextToSize(t.sub072,84).slice(0,3);sl.forEach((l,i)=>doc.text(l,L+85,y+(sl.length>2?14:15.5)+i*4.4,{align:'center'}))}else{doc.setFontSize(10.5);const hl=doc.splitTextToSize(t.h072,84);hl.forEach((l,i)=>doc.text(l,L+85,y+7+i*4.5,{align:'center'}));doc.setFontSize(9.5);const sl=doc.splitTextToSize(t.sub072,84).slice(0,2);sl.forEach((l,i)=>doc.text(l,L+85,y+8.5+hl.length*4.5+i*4,{align:'center'}))}}else{doc.setFontSize(15);doc.text('EVALUACIÓN',L+85,y+10,{align:'center'});
+  doc.setLineWidth(0.3);doc.rect(L,y,40,26);doc.rect(L+40,y,90,26);doc.rect(L+130,y,40,26);doc.line(L+130,y+15,L+170,y+15);
+  if(t.vieraLogo)doc.addImage(VNL,'PNG',L+3,y+8.7,34,8.6);else doc.addImage(LOGO,'JPEG',L+5,y+3,30,19.3);doc.setFont('helvetica','bold');if(t.h072){doc.setFontSize(11.5);if(doc.getTextWidth(t.h072)<=86){doc.text(t.h072,L+85,y+8,{align:'center'});doc.setFontSize(10);const sl=doc.splitTextToSize(t.sub072,84).slice(0,3);sl.forEach((l,i)=>doc.text(l,L+85,y+(sl.length>2?14:15.5)+i*4.4,{align:'center'}))}else{doc.setFontSize(10.5);const hl=doc.splitTextToSize(t.h072,84);hl.forEach((l,i)=>doc.text(l,L+85,y+7+i*4.5,{align:'center'}));doc.setFontSize(9.5);const sl=doc.splitTextToSize(t.sub072,84).slice(0,2);sl.forEach((l,i)=>doc.text(l,L+85,y+8.5+hl.length*4.5+i*4,{align:'center'}))}}else{doc.setFontSize(15);doc.text('EVALUACIÓN',L+85,y+10,{align:'center'});
   doc.setFontSize(12);doc.splitTextToSize(t.short,84).forEach((l,i)=>doc.text(l,L+85,y+17+i*5,{align:'center'}))}
   doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text('Cod.: Reg 072',L+150,y+6,{align:'center'});doc.text('Revisión: 0',L+150,y+11,{align:'center'});doc.text('Página 1 de 1',L+150,y+22,{align:'center'});
   y=43;doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.text('Marque con una  X  la respuesta correcta. (Siempre es una única opción correcta)',105,y,{align:'center'});
   doc.setFont('helvetica','normal');doc.text('Fecha: '+fDoc(s,tid),L+170,y+5,{align:'right'});y+=10;
   if(t.proc072){doc.setFontSize(8);const pl=doc.splitTextToSize(t.proc072,170);pl.forEach((l,i)=>doc.text(l,L,y-0.5+i*3.5));y+=pl.length*3.5+2.5}
   const FS=t.fs072||9.5,K1=t.fs072?FS*0.45:4.3,K2=t.fs072?FS*0.43:4.1,GP=t.fs072?1.6:2.4;
-  t.preguntas.forEach((q,i)=>{doc.setFontSize(FS);doc.splitTextToSize(`${i+1}) ${q.q}`,170).forEach(l=>{doc.text(l,L,y);y+=K1});
-    q.o.forEach((o,j)=>{doc.rect(L+1,y-2.8,3,3);if(p.resp&&p.resp[i]===j){doc.line(L+1.4,y-2.4,L+3.6,y-0.2);doc.line(L+3.6,y-2.4,L+1.4,y-0.2)}
+  const RS=t.aprobPrimer&&p.resp1?p.resp1:p.resp;t.preguntas.forEach((q,i)=>{doc.setFontSize(FS);doc.splitTextToSize(`${i+1}) ${q.q}`,170).forEach(l=>{doc.text(l,L,y);y+=K1});
+    q.o.forEach((o,j)=>{doc.rect(L+1,y-2.8,3,3);if(RS&&RS[i]===j){doc.line(L+1.4,y-2.4,L+3.6,y-0.2);doc.line(L+3.6,y-2.4,L+1.4,y-0.2)}
       doc.splitTextToSize(o,160).forEach(l=>{doc.text(l,L+6,y);y+=K2})});y+=GP});
   y+=2;const C=[35,55,50,30];doc.setFillColor(204,204,204);
   doc.rect(L,y,35,10,'FD');doc.rect(L+35,y,135,10);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text(['Puntuación y','Aprobación'],L+1.5,y+4);
@@ -627,26 +627,26 @@ function wx(){const D=window.docx,B={style:D.BorderStyle.SINGLE,size:4,color:'00
   const foot=()=>({default:new D.Footer({children:[new D.Paragraph({children:[...(VN?[img(VN,72,18)]:[]),new D.TextRun({text:'  Geanfranco Silva Viera · Ing. Tec. Prevencionista',size:16,color:'042C53'})]})]})});
   return{D,P,cell,img,page,foot}}
 function doc045(s,tid,ps,fill){const {D,P,cell,img,page}=wx(),t=tema(tid);
-  const top=new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:[6638,3000],rows:[new D.TableRow({children:[cell(P(null,{img:img(LOGO,110,71,'jpg')}),6638,{nb:1}),cell([P('Cód: Reg045',{sz:18}),P('Rev: 8',{sz:18})],3000,{nb:1})]})]});
+  const top=new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:[6638,3000],rows:[new D.TableRow({children:[cell(P(null,{img:t.vieraLogo?img(VNL,170,43):img(LOGO,110,71,'jpg')}),6638,{nb:1}),cell([P('Cód: Reg045',{sz:18}),P('Rev: 8',{sz:18})],3000,{nb:1})]})]});
   const F=(l,v)=>new D.Paragraph({spacing:{after:100},children:[new D.TextRun({text:l+' ',bold:true,font:'Verdana',size:20}),new D.TextRun({text:v||'',bold:true,font:'Verdana',size:20})]});
   const C=[2700,1300,1900,2238,1500],H=['NOMBRE','CI','Empresa a la que pertenece','FIRMA','Evaluación'];
   const rows=[new D.TableRow({tableHeader:true,children:H.map((h,i)=>cell(P(h,{b:1,sz:18,al:D.AlignmentType.CENTER,after:0}),C[i]))})];
   const list=[...ps];while(list.length<(fill??10))list.push(null);
   list.forEach(p=>rows.push(new D.TableRow({height:{value:620,rule:D.HeightRule.ATLEAST},children:[0,1,2,3,4].map(i=>cell(!p?P('',{after:0}):i===3?(isSig(p.firma)?P(null,{img:img(p.firma,120,40),after:0}):P('',{after:0})):P([p.nombre,p.ci,p.empresa,'',`${pct(ptsV(p),p.total)} ${p.aprobado?'Aprobado':'No aprobado'}`][i],{sz:18,after:0}),C[i]))})));
-  return{properties:{page},...(t.vieraLogo?{footers:{default:new D.Footer({children:[P(null,{img:img(VNL,96,24),after:0})]})}}:{}),children:[top,P('Registro de Asistencias a Cursos, Toma de Conocimiento, (Toma de Conciencia) y Entrenamiento.',{b:1,al:D.AlignmentType.CENTER,font:'Verdana',after:200}),
+  return{properties:{page},children:[top,P('Registro de Asistencias a Cursos, Toma de Conocimiento, (Toma de Conciencia) y Entrenamiento.',{b:1,al:D.AlignmentType.CENTER,font:'Verdana',after:200}),
     F('Título del Curso:',t.titulo),F('Temario:',t.lista?t.alcance:''),...(t.lista?t.lista.map(x=>new D.Paragraph({spacing:{after:60},indent:{left:500,hanging:280},children:[new D.TextRun({text:'•\t'+x,font:'Verdana',size:18})]})):[P(t.temario,{b:1,sz:16,font:'Verdana',after:120})]),F('Objetivo:',t.objetivo),F('Dictado por:',INSTR.nombre+' - '+INSTR.titulo),F('Fecha:',fDoc(s,tid)),F('Cantidad de horas dictadas:',horasOf(s,tid)),...(t.empresa?[F('Empresa:',t.empresa)]:[]),...(s.lugar?[F('Lugar:',s.lugar)]:[]),F('Participantes:',''),
     new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:C,rows}),P('',{after:300}),P('Firma del instructor:',{}),...(isSig(cfg.firma)?[P(null,{img:img(cfg.firma,150,50),after:0})]:[]),P('_________________________',{after:0}),P(INSTR.nombre,{sz:16,after:0}),P(INSTR.titulo,{sz:16})]}}
 function doc072(s,tid,p){const {D,P,cell,img,page}=wx(),t=tema(tid);
   const head=new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:[2268,5103,2267],rows:[
-    new D.TableRow({children:[cell(P(null,{img:img(LOGO,100,64,'jpg'),al:D.AlignmentType.CENTER,after:0}),2268,{rs:2}),cell(t.h072?[P(t.h072,{b:1,sz:22,al:D.AlignmentType.CENTER,font:'Arial',after:60}),P(t.sub072,{b:1,sz:20,al:D.AlignmentType.CENTER,font:'Arial',after:0})]:[P('EVALUACIÓN',{b:1,sz:32,al:D.AlignmentType.CENTER,font:'Arial',after:0}),P(t.short,{b:1,sz:28,al:D.AlignmentType.CENTER,font:'Arial',after:0})],5103,{rs:2}),cell([P('Cod.: Reg 072',{sz:20,al:D.AlignmentType.CENTER,after:0}),P('Revisión: 0',{sz:20,al:D.AlignmentType.CENTER,after:0})],2267)]}),
+    new D.TableRow({children:[cell(P(null,{img:t.vieraLogo?img(VNL,130,33):img(LOGO,100,64,'jpg'),al:D.AlignmentType.CENTER,after:0}),2268,{rs:2}),cell(t.h072?[P(t.h072,{b:1,sz:22,al:D.AlignmentType.CENTER,font:'Arial',after:60}),P(t.sub072,{b:1,sz:20,al:D.AlignmentType.CENTER,font:'Arial',after:0})]:[P('EVALUACIÓN',{b:1,sz:32,al:D.AlignmentType.CENTER,font:'Arial',after:0}),P(t.short,{b:1,sz:28,al:D.AlignmentType.CENTER,font:'Arial',after:0})],5103,{rs:2}),cell([P('Cod.: Reg 072',{sz:20,al:D.AlignmentType.CENTER,after:0}),P('Revisión: 0',{sz:20,al:D.AlignmentType.CENTER,after:0})],2267)]}),
     new D.TableRow({children:[cell(P('Página 1 de 1',{sz:20,al:D.AlignmentType.CENTER,after:0}),2267)]})]});
   const kids=[head,P('Marque con una  X  la respuesta correcta. (Siempre es una única opción correcta)',{i:1,sz:17,al:D.AlignmentType.CENTER,after:40}),P('Fecha: '+fDoc(s,tid),{sz:17,al:D.AlignmentType.RIGHT,after:60})];
-  t.preguntas.forEach((q,i)=>{kids.push(P(`${i+1}) ${q.q}`,{sz:19,after:20,font:'Times New Roman'}));q.o.forEach((o,j)=>kids.push(new D.Paragraph({spacing:{after:0},children:[new D.TextRun({text:(p.resp&&p.resp[i]===j?'☒':'☐')+' ',font:'Segoe UI Symbol',size:19}),new D.TextRun({text:o,font:'Times New Roman',size:19})]})));kids.push(P('',{after:40,sz:10}))});
+  const RS=t.aprobPrimer&&p.resp1?p.resp1:p.resp;t.preguntas.forEach((q,i)=>{kids.push(P(`${i+1}) ${q.q}`,{sz:19,after:20,font:'Times New Roman'}));q.o.forEach((o,j)=>kids.push(new D.Paragraph({spacing:{after:0},children:[new D.TextRun({text:(RS&&RS[i]===j?'☒':'☐')+' ',font:'Segoe UI Symbol',size:19}),new D.TextRun({text:o,font:'Times New Roman',size:19})]})));kids.push(P('',{after:40,sz:10}))});
   const G='CCCCCC',bt=new D.Table({width:{size:9638,type:D.WidthType.DXA},columnWidths:[1984,3118,2834,1702],rows:[
     new D.TableRow({children:[cell(P('Puntuación y Aprobación',{b:1,sz:18,after:0}),1984,{fill:G}),new D.TableCell({columnSpan:3,width:{size:7654,type:D.WidthType.DXA},margins:{top:40,bottom:40,left:80,right:80},children:[P(t.aprobTxt||'Cada respuesta correcta tiene un valor de 1 punto. La aprobación de la Evaluación requiere tener un mínimo de un 85 % de las respuestas correctas.',{b:1,sz:17,after:0})]})]}),
     new D.TableRow({children:[cell(P('Nombre y apellido',{b:1,sz:18,after:0}),1984,{fill:G}),cell(P(p.nombre,{sz:18,after:0}),3118),cell([P('Firma',{b:1,sz:18,after:0}),...(isSig(p.firma)?[P(null,{img:img(p.firma,140,47),al:D.AlignmentType.CENTER,after:0})]:[])],2834,{rs:2,va:D.VerticalAlign.TOP}),cell([P('Puntaje',{b:1,sz:18,al:D.AlignmentType.CENTER,after:40}),P(`${pct(ptsV(p),p.total)}`,{b:1,sz:28,al:D.AlignmentType.CENTER,after:0}),P(p.aprobado?'Aprobado':'No aprobado',{sz:16,al:D.AlignmentType.CENTER,after:0}),...(p.primer!=null&&p.primer<p.total?[P(`1er intento: ${pct(p.primer,p.total)}`,{sz:14,al:D.AlignmentType.CENTER,after:0})]:[])],1702,{rs:2,va:D.VerticalAlign.TOP})]}),
     new D.TableRow({children:[cell(P('Documento',{b:1,sz:18,after:0}),1984,{fill:G}),cell(P(p.ci,{sz:18,after:0}),3118)]})]});
-  kids.push(bt);return{properties:{page},...(t.vieraLogo?{footers:{default:new D.Footer({children:[P(null,{img:img(VNL,96,24),after:0})]})}}:{}),children:kids}}
+  kids.push(bt);return{properties:{page},children:kids}}
 
 /* ---------- boot ---------- */
 render();
