@@ -103,11 +103,11 @@ td.n{text-align:right;white-space:nowrap}
 .info{padding:14px 0;border-top:1px solid var(--line)}.info h3{font-size:18px;margin-bottom:8px}.info ul{margin:0;padding-left:22px}.info li{margin:7px 0;font-size:16px;line-height:1.45}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:10}
 .modal .card{width:min(560px,100%);margin:0;max-height:92vh;overflow:auto}
-.yn{display:flex;gap:10px}.yn button{flex:1;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer}.yn button.si{border-color:var(--ok);background:light-dark(#e6f4ea,#123b22);color:var(--ok)}.yn button.no{border-color:var(--bad);background:light-dark(#fdecea,#3a1a18);color:var(--bad)}
+.yn{display:flex;gap:10px}.yn button{flex:1;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer}.yn button.si{border-color:var(--ok);background:light-dark(#e6f4ea,#123b22);color:var(--ok)}.yn button.no{border-color:var(--bad);background:light-dark(#fdecea,#3a1a18);color:var(--bad)}.yn button.na{border-color:var(--mute);background:var(--pine2);color:var(--ink)}.obs.req{border:2px solid var(--bad)}
 .obs{width:100%;margin-top:8px;min-height:44px}.anxf{display:grid;gap:8px}.anxf .obs{margin-top:0}
 textarea{width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
 .nosube,.sisube{color:#fff;font-weight:800;font-size:clamp(26px,6vw,36px);line-height:1.1;text-align:center;border-radius:12px;padding:12px;margin:10px 0}.nosube{background:#b3261e}.sisube{background:#1d7a3c}.nosube small,.sisube small{display:block;font-size:15px;font-weight:600;margin-top:4px}
-.sticky{position:sticky;top:0;z-index:5;background:var(--paper)}.sticky .nosube,.sticky .sisube{font-size:22px;padding:8px}.sticky .nosube small,.sticky .sisube small{font-size:14px;margin-top:2px}
+.sticky{position:sticky;top:0;z-index:5;background:var(--paper)}.sticky .nosube,.sticky .sisube{font-size:18px;padding:8px}.sticky .nosube small,.sticky .sisube small{font-size:14px;margin-top:2px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#021A33;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:20;max-width:92vw}
 </style>
 <div class="slogan wrap">Gestión estratégica, operaciones seguras.</div>
@@ -520,7 +520,7 @@ function addPdf(doc,s,p,i){if(i>0)doc.addPage();if(!tema(p.tema).solo072){pdf045
 /* ---------- ANEXOS: registros de campo del Plan de Seguridad (sin evaluación) ---------- */
 const ANX_ENCP=['Plan de Seguridad','Ajuste de antenas en torre de 100 m, Cerros de Amaro','Empresa ejecutora: Kapany','Elaboró: Geanfranco Silva Viera - Ing. Tec. Prevencionista'],ANX_ENC=ANX_ENCP.join(' - ');
 const ANX_ROLES=['Encargado de cuadrilla','Trabajador en altura 1','Trabajador en altura 2','Otro'];
-const ANX={ANX2:{id:'ANX2',n:2,t:'Chequeo previo al ascenso',cap:'Anexo 2 - Chequeo previo al ascenso',intro:'Se completa en la base, cada día de trabajo. Si un punto queda en «No», no se sube.',
+const ANX={ANX2:{id:'ANX2',n:2,t:'Chequeo previo al ascenso',cap:'Anexo 2 - Chequeo previo al ascenso',intro:'Se completa en la base, cada día de trabajo. Si un punto queda en «No», es obligatorio dejar observaciones y notificar al responsable SST.',
   items:['Pronóstico revisado: viento menor a 25 km/h, sin lluvia ni tormenta en la ventana de trabajo','Viento medido en la base menor a 25 km/h','Confirmación escrita del apagado de sectores (nombre y hora)','PID vigente disponible','Estado de la línea de vida verificado y método definido: A (línea de vida) o B (doble cabo)','Dos trabajadores habilitados en altura, con examen psicofísico vigente','Kit de rescate armado y al menos un trabajador en altura habilitado en rescate','Arneses, cabos, absorbedores y conectores inspeccionados','Dispositivo anticaída compatible con la línea de vida, prueba de bloqueo hecha','Radios probadas, código de alto acordado','Herramientas con cordón de retención','Zona de exclusión señalizada','Vehículo en dirección de salida, botiquín y extintor','Teléfonos de emergencia y ruta al centro asistencial confirmados','Charla previa hecha, con asistencia registrada'],
   ph:{1:'Ej.: viento medido 15 km/h',2:'Nombre de quien confirmó y hora',4:'Método: A (línea de vida) o B (doble cabo)'}},
   ANX3:{id:'ANX3',n:3,t:'Detención de tarea',cap:'Anexo 3 - Detención de tarea',intro:'Se completa cada vez que se detiene la tarea, aunque la detención dure pocos minutos.'}};
@@ -541,8 +541,9 @@ async function anxExit(toMenu){
   if(A.step==='listo'&&A.envio!=='ok'&&!await ask('El registro todavía no llegó al instructor. ¿Ya descargaste el PDF? Si salís, no se puede recuperar.','Salir'))return;
   if(toMenu){A={step:'menu'};anxRender();scrollTo(0,0);return}
   A=null;view='home';render();scrollTo(0,0)}
-function anxBan(){if(A.sub!=='ANX2')return'';const no=A.chk.filter(x=>x===false).length,falta=A.chk.filter(x=>x==null).length;
-  return no?`<div class="nosube">NO SE SUBE<small>${no===1?'Hay 1 punto':'Hay '+no+' puntos'} en «No».</small></div>`:falta?`<div class="decl center" style="margin:10px 0">Faltan ${falta} ${falta===1?'punto':'puntos'} por marcar.</div>`:`<div class="sisube">Todos los puntos en «Sí»<small>Se puede subir.</small></div>`}
+const anxNo=a=>a.chk.filter(x=>x===false).length;
+function anxBan(){if(A.sub!=='ANX2')return'';const no=anxNo(A),falta=A.chk.filter(x=>x==null).length;
+  return no?`<div class="nosube">NOTIFICAR AL RESPONSABLE SST<small>${no===1?'Hay 1 punto':'Hay '+no+' puntos'} en «No»: dejá las observaciones.</small></div>`:falta?`<div class="decl center" style="margin:10px 0">Faltan ${falta} ${falta===1?'punto':'puntos'} por marcar.</div>`:`<div class="sisube">Sin puntos en «No»<small>Todos los puntos en «Sí» o «NA».</small></div>`}
 function anxParts(){const el=$('#aParts');if(!el)return;setTimeout(()=>A&&A.reErr&&A.reErr(),0);
   el.innerHTML=A.parts.length?`<table class="stack"><thead><tr><th>Nombre</th><th>CI</th><th>Rol</th><th>Firma</th><th></th></tr></thead><tbody>${A.parts.map((p,i)=>`<tr><td><b>${esc(p.nombre)}</b></td><td>${esc(p.ci)}</td><td>${esc(p.rol)}</td><td>${p.firma?`<img class="sig" src="${p.firma}" alt="Firma de ${esc(p.nombre)}">`:`<span class="bad">Falta firmar</span>`}</td><td><div class="acts"><button type="button" class="btn sm${p.firma?'':' pri'}" data-sg="${i}">${p.firma?'Volver a firmar':'Firmar'}</button><button type="button" class="btn sm ghost danger" data-rm="${i}">Quitar</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Todavía no hay participantes. Tocá «Agregar participante».</div>';
   el.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const p=A.parts[+b.dataset.sg];anxSign('Firma de '+p.nombre,p.rol+' · CI '+p.ci,f=>{p.firma=f;anxParts()})});
@@ -570,7 +571,7 @@ function anxSign(tit,sub,cb){
   const close=()=>{pad.stop();$('#modal').innerHTML=''};
   $('#sgCl').onclick=()=>pad.clear();$('#sgX').onclick=close;$('#sgOk').onclick=()=>{const f=pad.data();close();cb(f)}}
 function anxCheck(){const e=[];
-  if(A.sub==='ANX2'){A.chk.forEach((x,i)=>{if(x==null)e.push(`Punto ${i+1}: marcá «Sí» o «No».`)})}
+  if(A.sub==='ANX2'){A.chk.forEach((x,i)=>{if(x==null)e.push(`Punto ${i+1}: marcá «Sí», «No» o «NA».`);else if(x===false&&!A.obs[i])e.push(`Punto ${i+1}: está en «No», dejá las observaciones.`)})}
   else{const d=A.d;if(!d.fh)e.push('Falta la fecha y hora de la detención.');if(!d.quien)e.push('Falta quién detuvo la tarea.');if(!d.causa)e.push('Elegí la causa.');if(!d.situ)e.push('Elegí la situación del personal en altura.');if(!d.med)e.push('Faltan las medidas tomadas.');
     if(!d.re)e.push('Indicá si se reanudó o se reprogramó.');else if(!d.reH)e.push('Falta la hora de reanudación o reprogramación.');
     if(d.re==='Se reanudó'){if(!d.ver)e.push('Falta la verificación antes de reanudar.');if(!d.aut)e.push('Falta el nombre de quien autorizó la reanudación.');if(!d.autF)e.push('Falta la firma de quien autorizó la reanudación.')}}
@@ -594,7 +595,7 @@ function anxRender(){
       :`<input data-k="aut" autocomplete="off" placeholder="Nombre de quien autorizó" value="${esc(d.aut)}"><div id="aAutF"></div><p class="muted" style="margin:0">Obligatorio cuando la tarea se reanudó.</p>`;
     app.innerHTML=`<div class="kiosk">${head('Anexo '+t.n+' · '+t.t)}<section class="card"><h2>${esc(t.t)} (Anexo ${t.n})</h2>${enc}
       <p class="decl" style="font-weight:700">${esc(t.intro)}</p><p class="muted">Fecha y hora del registro: se cargan solas cuando tocás «Terminar y enviar».</p>
-      ${A.sub==='ANX2'?`<div id="aBan1" class="sticky">${anxBan()}</div>${t.items.map((x,i)=>`<div class="q" id="aq${i}"><h3>${i+1}) ${esc(x)}</h3><div class="yn"><button type="button" data-yn="${i}" data-v="1" class="${A.chk[i]===true?'si':''}">Sí</button><button type="button" data-yn="${i}" data-v="0" class="${A.chk[i]===false?'no':''}">No</button></div><input class="obs" data-obs="${i}" autocomplete="off" placeholder="Observaciones${t.ph[i]?' · '+esc(t.ph[i]):''}" value="${esc(A.obs[i])}"></div>`).join('')}`
+      ${A.sub==='ANX2'?`<div id="aBan1" class="sticky">${anxBan()}</div>${t.items.map((x,i)=>`<div class="q" id="aq${i}"><h3>${i+1}) ${esc(x)}</h3><div class="yn"><button type="button" data-yn="${i}" data-v="1" class="${A.chk[i]===true?'si':''}">Sí</button><button type="button" data-yn="${i}" data-v="0" class="${A.chk[i]===false?'no':''}">No</button><button type="button" data-yn="${i}" data-v="na" class="${A.chk[i]==='na'?'na':''}">NA</button></div><input class="obs${A.chk[i]===false?' req':''}" data-obs="${i}" autocomplete="off" placeholder="${A.chk[i]===false?'Observaciones (obligatorio en «No»)':'Observaciones'}${t.ph[i]?' · '+esc(t.ph[i]):''}" value="${esc(A.obs[i])}"></div>`).join('')}`
       :ANX3_F.map(f=>`<div class="q"><h3>${esc(f.l)}</h3><div class="anxf">${ctl(f)}<input class="obs" data-ko="${f.k}" autocomplete="off" placeholder="Observaciones" value="${esc(d.o[f.k]||'')}"></div></div>`).join('')}
     </section>
     <section class="card"><h2>Participantes</h2><p class="muted">Cada participante carga su nombre, cédula y rol, y firma por separado. Agregá a todos los que hagan falta.</p><div id="aParts"></div>
@@ -602,8 +603,9 @@ function anxRender(){
     <section class="card">${A.sub==='ANX2'?`<div id="aBan2">${anxBan()}</div>`:''}<div id="aErr"></div><button class="btn pri big" id="aFin">Terminar y enviar</button>
       <p class="muted">Al terminar se registran la fecha y la hora, se envía el registro al instructor y podés descargar el PDF.</p></section></div>`;
     const ban=()=>{['#aBan1','#aBan2'].forEach(s=>{if($(s))$(s).innerHTML=anxBan()})};
-    app.querySelectorAll('[data-yn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.yn,v=b.dataset.v==='1';A.chk[i]=v;
-      b.parentElement.querySelectorAll('button').forEach(x=>{x.className=x.dataset.v===b.dataset.v?(v?'si':'no'):''});ban()});
+    app.querySelectorAll('[data-yn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.yn,dv=b.dataset.v,v=dv==='na'?'na':dv==='1';A.chk[i]=v;
+      b.parentElement.querySelectorAll('button').forEach(x=>{x.className=x.dataset.v===dv?({'1':'si','0':'no',na:'na'})[dv]:''});
+      const o=b.closest('.q').querySelector('.obs');o.classList.toggle('req',v===false);o.placeholder=(v===false?'Observaciones (obligatorio en «No»)':'Observaciones')+(t.ph[i]?' · '+t.ph[i]:'');ban()});
     app.querySelectorAll('[data-obs]').forEach(i=>i.oninput=()=>{A.obs[+i.dataset.obs]=i.value.trim()});
     app.querySelectorAll('[data-k]').forEach(i=>{i.oninput=i.onchange=()=>{A.d[i.dataset.k]=i.value.trim()}});
     app.querySelectorAll('[data-ko]').forEach(i=>i.oninput=()=>{A.d.o[i.dataset.ko]=i.value.trim()});
@@ -616,12 +618,12 @@ function anxRender(){
     $('#aFin').onclick=async()=>{const e=anxCheck(),el=$('#aErr');
       if(e.length){el.innerHTML=errs(e);el.scrollIntoView({block:'center'});return}
       el.innerHTML='';const no=A.sub==='ANX2'&&A.chk.includes(false);
-      if(!await ask(no?'Hay puntos en «No»: el registro queda como NO SE SUBE. ¿Terminar y enviar? Después no se puede modificar.':'¿Terminar y enviar? Después no se puede modificar.','Terminar y enviar'))return;
+      if(!await ask(no?'Hay puntos en «No»: notificá al responsable SST. ¿Terminar y enviar? Después no se puede modificar.':'¿Terminar y enviar? Después no se puede modificar.','Terminar y enviar'))return;
       A.ts=Date.now();A.step='listo';anxRender();scrollTo(0,0);anxSend()};
     bind();return}
   const r=anxItem(A),no=A.sub==='ANX2'&&!r.aprobado;
   app.innerHTML=`<div class="kiosk">${head('Terminado')}<section class="card"><p class="muted center">Registro terminado: ${esc(t.t)} (Anexo ${t.n}) · ${esc(r.fecha)} ${esc(r.hora)}</p>
-    ${A.sub==='ANX2'?(no?`<div class="nosube">NO SE SUBE<small>${A.chk.filter(x=>x===false).length} ${A.chk.filter(x=>x===false).length===1?'punto':'puntos'} en «No».</small></div>`:`<div class="sisube">SE SUBE<small>Todos los puntos en «Sí».</small></div>`):`<div class="decl">Causa: <b>${esc(A.d.causa)}</b> · ${esc(A.d.situ)}<br>${esc(anxRe(A.d))}</div>`}
+    ${A.sub==='ANX2'?(no?`<div class="nosube">NOTIFICAR AL RESPONSABLE SST<small>${anxNo(A)} ${anxNo(A)===1?'punto':'puntos'} en «No».</small></div>`:`<div class="sisube">Sin puntos en «No»<small>Todos los puntos en «Sí» o «NA».</small></div>`):`<div class="decl">Causa: <b>${esc(A.d.causa)}</b> · ${esc(A.d.situ)}<br>${esc(anxRe(A.d))}</div>`}
     <p class="muted">Participantes: ${A.parts.map(p=>esc(p.nombre)).join(', ')}.</p>
     <div class="decl center" style="margin:0 0 16px">${A.envio==='ok'?(A.sinConf?'<b class="ok">✓ El registro se envió al instructor.</b>':'<b class="ok">✓ El registro le llegó al instructor.</b>'):A.envio==='error'?'<b class="bad">No se pudo enviar al instructor.</b><br>Revisá tu conexión y tocá «Reintentar envío». Si sigue sin funcionar, descargá el PDF y mandalo por WhatsApp.<br><span class="muted" style="font-size:12px">Detalle: '+esc(A.envioErr||'')+'</span><br><button type="button" class="btn sm" id="aRetry" style="margin-top:8px">Reintentar envío</button>':'Enviando el registro al instructor… No cierres la página.'}</div>
     <h3 class="center" style="margin:6px 0 10px">Descargá una copia</h3>
@@ -631,7 +633,7 @@ function anxRender(){
   $('#aDl').onclick=()=>anxDownload(false,$('#aDl'));$('#aSh').onclick=()=>anxDownload(true,$('#aSh'));bind();
 }
 function anxItem(a){const t=ANX[a.sub],fecha=fmtF(dateOf(a.ts)),h=hora(a.ts);
-  if(a.sub==='ANX2'){const si=a.chk.filter(x=>x===true).length,tot=a.chk.length,ok=si===tot;return{fecha,tema:'ANX2',capacitacion:t.cap+' - '+(ok?'SE SUBE':'NO SE SUBE'),primer:si,puntaje:si,total:tot,aprobado:ok,intentos:1,hora:h}}
+  if(a.sub==='ANX2'){const tot=a.chk.length,si=tot-anxNo(a),ok=si===tot;return{fecha,tema:'ANX2',capacitacion:t.cap+' - '+(ok?'Sin puntos en No':'Notificar al responsable SST - '+(tot-si)+' en No'),primer:si,puntaje:si,total:tot,aprobado:ok,intentos:1,hora:h}}
   return{fecha,tema:'ANX3',capacitacion:`${t.cap} - Causa: ${a.d.causa} - ${a.d.re} ${a.d.reH}`.trim(),primer:1,puntaje:1,total:1,aprobado:true,intentos:1,hora:h}}
 const anxResp=a=>a.parts.find(p=>p.rol==='Encargado de cuadrilla')||a.parts[0];
 const anxName=a=>safe(`Anexo ${ANX[a.sub].n} ${ANX[a.sub].t} - Kapany - ${fmtF(dateOf(a.ts)).replace(/\//g,'-')} ${hora(a.ts).replace(':','.')}`)+'.pdf';
@@ -660,18 +662,18 @@ function pdfAnx(doc,a){const t=ANX[a.sub],L=20,W=170,blank=!!a.blank,p0=doc.getN
   y+=1.5;doc.setFont('helvetica','bolditalic');doc.setFontSize(9);doc.splitTextToSize(t.intro,W).forEach(l=>{doc.text(l,L,y);y+=4});y+=2;
   const cellTxt=(txt,x,w,fs,st)=>{doc.setFont('helvetica',st||'normal');doc.setFontSize(fs);return doc.splitTextToSize(String(txt||''),w-3)};
   const hdr=(cols)=>{let x=L;cols.forEach(([lab,w])=>{doc.setFillColor(204,204,204);doc.setTextColor(0);doc.rect(x,y,w,7,'FD');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text(lab,x+w/2,y+4.7,{align:'center'});x+=w});y+=7};
-  if(a.sub==='ANX2'){const C=[['N°',9],['Punto de control',87],['Sí',11],['No',11],['Observaciones',52]];hdr(C);
-    t.items.forEach((it,i)=>{const lt=cellTxt(it,0,87,8.5),lo=cellTxt(blank?'':a.obs[i],0,52,8),h=Math.max(7.5,lt.length*3.7+2.6,lo.length*3.4+2.6);
+  if(a.sub==='ANX2'){const C=[['N°',9],['Punto de control',79],['Sí',9],['No',9],['NA',9],['Observaciones',55]];hdr(C);
+    t.items.forEach((it,i)=>{const lt=cellTxt(it,0,79,8.5),lo=cellTxt(blank?'':a.obs[i],0,55,8),h=Math.max(7.5,lt.length*3.7+2.6,lo.length*3.4+2.6);
       if(need(h))hdr(C);const v=blank?null:a.chk[i];
       if(v===false){doc.setFillColor(253,226,224);doc.rect(L,y,W,h,'F')}
       let x=L;C.forEach(([,w])=>{doc.rect(x,y,w,h);x+=w});
       doc.setTextColor(0);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(String(i+1),L+4.5,y+5,{align:'center'});lt.forEach((l,k)=>doc.text(l,L+10.5,y+5+k*3.7));
-      [[L+96,true],[L+107,false]].forEach(([cx,val])=>{const bx=cx+3.8,by=y+h/2-1.75;doc.rect(bx,by,3.5,3.5);if(v===val){if(!val)doc.setDrawColor(179,38,30);doc.setLineWidth(0.5);doc.line(bx+0.5,by+0.5,bx+3,by+3);doc.line(bx+3,by+0.5,bx+0.5,by+3);doc.setLineWidth(0.3);doc.setDrawColor(0)}});
-      doc.setFontSize(8);lo.forEach((l,k)=>doc.text(l,L+119.5,y+5+k*3.4));y+=h});
+      [[L+88,true],[L+97,false],[L+106,'na']].forEach(([cx,val])=>{const bx=cx+2.75,by=y+h/2-1.75;doc.rect(bx,by,3.5,3.5);if(v===val){if(val===false)doc.setDrawColor(179,38,30);doc.setLineWidth(0.5);doc.line(bx+0.5,by+0.5,bx+3,by+3);doc.line(bx+3,by+0.5,bx+0.5,by+3);doc.setLineWidth(0.3);doc.setDrawColor(0)}});
+      doc.setFontSize(8);lo.forEach((l,k)=>doc.text(l,L+116.5,y+5+k*3.4));y+=h});
     y+=4;need(16);
-    if(blank){doc.rect(L,y,W,12);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('RESULTADO:',L+4,y+7.5);doc.rect(L+40,y+4,4,4);doc.text('SE SUBE',L+46,y+7.5);doc.rect(L+80,y+4,4,4);doc.text('NO SE SUBE (algún punto en «No»)',L+86,y+7.5)}
-    else{const no=a.chk.filter(x=>x===false).length;if(no)doc.setFillColor(179,38,30);else doc.setFillColor(29,122,60);doc.rect(L,y,W,13,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);
-      doc.text(no?'NO SE SUBE':'SE SUBE',L+W/2,y+7,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(no?(no===1?'Hay 1 punto en «No» (marcado en rojo).':'Hay '+no+' puntos en «No» (marcados en rojo).'):'Todos los puntos de control en «Sí».',L+W/2,y+11.2,{align:'center'});doc.setTextColor(0)}
+    if(blank){doc.rect(L,y,W,12);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('Si algún punto queda en «No»: es obligatorio dejar observaciones y NOTIFICAR AL RESPONSABLE SST.',L+W/2,y+7.3,{align:'center'})}
+    else{const no=anxNo(a);if(no)doc.setFillColor(179,38,30);else doc.setFillColor(29,122,60);doc.rect(L,y,W,13,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(14);
+      doc.text(no?'NOTIFICAR AL RESPONSABLE SST':'SIN PUNTOS EN «NO»',L+W/2,y+7,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(no?(no===1?'Hay 1 punto en «No» (marcado en rojo, con sus observaciones).':'Hay '+no+' puntos en «No» (marcados en rojo, con sus observaciones).'):'Todos los puntos de control en «Sí» o «NA».',L+W/2,y+11.2,{align:'center'});doc.setTextColor(0)}
     y+=18}
   else{const C=[['Campo',50],['Detalle',70],['Observaciones',50]];hdr(C);const d=a.d||{o:{}};
     ANX3_F.forEach(f=>{const val=blank?'':f.ty==='dt'?fmtDT(d.fh):f.ty==='re'?anxRe(d):d[f.k]||'',hint=blank&&f.ty==='sel'?f.o.join(' / '):blank&&f.ty==='re'?'Se reanudó / Se reprogramó · Hora:':'';
