@@ -205,7 +205,7 @@ function render(){
 function renderStart(app){
   const hoy=today(),s=sesiones.filter(x=>x.fecha===hoy).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
   if(local){
-    const M=[{id:'00',tm:INDS.map(t=>t.id),t:'Módulo 00 · Inducción',d:'Para operarios nuevos que ingresan a la empresa. '+INDS.length+' evaluaciones.',pin:'IND'},{id:'01',tm:TEMAS.map(t=>t.id),t:'Módulo 01 · Capacitaciones',d:TEMAS.length+' temas: '+TEMAS.map(t=>t.short).join(', ')+'.'},{id:'TM',tm:TMS.map(t=>t.id),t:'Tutoría manuales',d:TMS.length+' evaluaciones para trabajadores manuales: enchapado y pintado de rolos.',pin:'TM'},{id:'TC',tm:TCS.map(t=>t.id),t:'Tutoría capataz',d:TCS.length+' evaluaciones para capataces: liderazgo en seguridad, AST, control del frente y emergencias.',pin:'TC'},{id:'KAP',tm:[KAP.id],t:'KAPANY',d:'Ajuste de antenas en torre de 100 m, Cerros de Amaro. Detención de la tarea por condiciones inseguras.',pin:'KAP'},{id:'ANX',t:'ANEXOS',d:'Registros de campo del Plan de Seguridad de la torre de Cerros de Amaro (Kapany): chequeo previo al ascenso y detención de tarea.',pin:'ANX'},{id:'ACT',t:'Acta de reunión',d:'Reunión anual sobre la gestión anual de seguridad. Los participantes firman en este celular.'}];
+    const M=[{id:'00',tm:INDS.map(t=>t.id),t:'Módulo 00 · Inducción',d:'Para operarios nuevos que ingresan a la empresa. '+INDS.length+' evaluaciones.',pin:'IND'},{id:'01',tm:TEMAS.map(t=>t.id),t:'Módulo 01 · Capacitaciones',d:TEMAS.length+' temas: '+TEMAS.map(t=>t.short).join(', ')+'.'},{id:'TM',tm:TMS.map(t=>t.id),t:'Tutoría manuales',d:TMS.length+' evaluaciones para trabajadores manuales: enchapado y pintado de rolos.',pin:'TM'},{id:'TC',tm:TCS.map(t=>t.id),t:'Tutoría capataz',d:TCS.length+' evaluaciones para capataces: liderazgo en seguridad, AST, control del frente y emergencias.',pin:'TC'},{id:'KAP',tm:[KAP.id],t:'KAPANY',d:'Ajuste de antenas en torre de 100 m, Cerros de Amaro. Detención de la tarea por condiciones inseguras.',pin:'KAP'},{id:'ANX',t:'ANEXOS',d:'Registros de campo del Plan de Seguridad de la torre de Cerros de Amaro (Kapany): chequeo previo al ascenso y detención de tarea.',pin:'ANX'},{id:'ACT',t:'Acta Lubayd',d:'Reunión anual sobre la gestión anual de seguridad. Los participantes firman en este celular.'}];
     app.innerHTML=`<section class="card center" style="padding-block:36px">
     <h2 style="font-size:clamp(26px,5vw,34px)">Evaluación de capacitación</h2>
     <p class="muted" style="margin:12px 0 22px">${esc(fmtF(hoy))} · Elegí lo que te indicó el instructor.</p>
@@ -591,7 +591,7 @@ function anxRender(){
     app.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>anxNew(b.dataset.sub));bind();return}
   const t=ANX[A.sub];
   if(A.step==='form'&&A.sub==='ACTA'){
-    app.innerHTML=`<div class="kiosk">${head('Acta de reunión')}<section class="card"><h2>Acta de reunión</h2>
+    app.innerHTML=`<div class="kiosk">${head('Acta Lubayd')}<section class="card"><h2>Acta Lubayd</h2>
       <div class="decl" style="font-size:15px"><b>${esc(t.tit)}</b><br>Asisten por la empresa: ${esc(t.asiste)}<br>Fecha: se carga sola cuando tocás «Terminar y enviar».</div>
       <p class="muted">El acta sale en una sola hoja. Los participantes se cargan de abajo hacia arriba: el primero va en el último renglón, el segundo en el de arriba, y así (máximo ${ACTA_MAX}). Los renglones de arriba quedan en blanco para escribir a mano los temas tratados.</p></section>
     <section class="card"><h2>Participantes</h2><p class="muted">Cada participante carga su nombre completo, cédula y cargo, y firma por separado.</p><div id="aParts"></div>
@@ -656,7 +656,7 @@ function anxItem(a){const t=ANX[a.sub],fecha=fmtF(dateOf(a.ts)),h=hora(a.ts);
   if(a.sub==='ANX2'){const tot=a.chk.length,si=tot-anxNo(a),ok=si===tot;return{fecha,tema:'ANX2',capacitacion:t.cap+' - '+(ok?'Sin puntos en No':(tot-si)+' en No'),primer:si,puntaje:si,total:tot,aprobado:ok,intentos:1,hora:h}}
   return{fecha,tema:'ANX3',capacitacion:`${t.cap} - Causa: ${a.d.causa} - ${a.d.re} ${a.d.reH}`.trim(),primer:1,puntaje:1,total:1,aprobado:true,intentos:1,hora:h}}
 const anxResp=a=>a.parts.find(p=>p.rol==='Encargado de cuadrilla')||a.parts[0];
-const anxName=a=>a.sub==='ACTA'?safe(`Acta de reunion - ${fmtF(dateOf(a.ts)).replace(/\//g,'-')} ${hora(a.ts).replace(':','.')}`)+'.pdf':safe(`Anexo ${ANX[a.sub].n} ${ANX[a.sub].t} - Kapany - ${fmtF(dateOf(a.ts)).replace(/\//g,'-')} ${hora(a.ts).replace(':','.')}`)+'.pdf';
+const anxName=a=>a.sub==='ACTA'?safe(`Acta Lubayd - ${fmtF(dateOf(a.ts)).replace(/\//g,'-')} ${hora(a.ts).replace(':','.')}`)+'.pdf':safe(`Anexo ${ANX[a.sub].n} ${ANX[a.sub].t} - Kapany - ${fmtF(dateOf(a.ts)).replace(/\//g,'-')} ${hora(a.ts).replace(':','.')}`)+'.pdf';
 async function anxPdf(a){await loadJS(JSPDF);const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});pdfAnx(doc,a);return doc}
 async function anxSend(){const a=A;if(!a||a.step!=='listo'||a.envio==='sending')return;a.envio='sending';if(A===a)anxRender();
   try{const doc=await anxPdf(a),pdf=doc.output('datauristring').split(',')[1],r=anxResp(a);
@@ -750,11 +750,11 @@ function renderPrev(app){
       </div></details>`).join('')}</details>`).join('')}
   <details class="card" style="padding-block:14px"><summary style="cursor:pointer;font-weight:800;font-size:19px">ANEXOS <span class="pill">2 registros de campo · Pide contraseña</span></summary>
     <p class="muted" style="margin:12px 0 6px">No son evaluaciones: la cuadrilla completa el registro, firman los participantes y te llega por correo. Código en el correo: ANX2 y ANX3.</p>
-    <div class="row" style="margin:8px 0"><button class="btn sm" data-anx="ANX2">⬇ Anexo 2 en blanco (PDF)</button><button class="btn sm" data-anx="ANX3">⬇ Anexo 3 en blanco (PDF)</button><button class="btn sm" data-anx="ACTA">⬇ Acta de reunión en blanco (PDF)</button></div>
+    <div class="row" style="margin:8px 0"><button class="btn sm" data-anx="ANX2">⬇ Anexo 2 en blanco (PDF)</button><button class="btn sm" data-anx="ANX3">⬇ Anexo 3 en blanco (PDF)</button><button class="btn sm" data-anx="ACTA">⬇ Acta Lubayd en blanco (PDF)</button></div>
     <details style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:700">Anexo 2 · ${esc(ANX.ANX2.t)}</summary><p class="muted">${esc(ANX.ANX2.intro)}</p><ol>${ANX.ANX2.items.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ol></details>
     <details style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:700">Anexo 3 · ${esc(ANX.ANX3.t)}</summary><p class="muted">${esc(ANX.ANX3.intro)}</p><ol>${ANX3_F.map(f=>`<li style="margin:4px 0">${esc(f.l)}${f.o?': '+esc(f.o.join(', ')):''}</li>`).join('')}</ol></details></details>`;
   $('#pX').onclick=()=>{unlocked=false;view='home';render();scrollTo(0,0)};
-  app.querySelectorAll('[data-anx]').forEach(b=>b.onclick=async()=>{const old=b.textContent;b.disabled=true;b.textContent='Preparando…';try{const a={sub:b.dataset.anx,blank:true,parts:[]};const doc=await anxPdf(a);await saveFile(safe(a.sub==='ACTA'?'Acta de reunion en blanco':'Registro en blanco - Anexo '+ANX[a.sub].n+' '+ANX[a.sub].t)+'.pdf',doc.output('blob'))}catch(e){console.error(e);toast('No se pudo generar el PDF.')}finally{b.disabled=false;b.textContent=old}});
+  app.querySelectorAll('[data-anx]').forEach(b=>b.onclick=async()=>{const old=b.textContent;b.disabled=true;b.textContent='Preparando…';try{const a={sub:b.dataset.anx,blank:true,parts:[]};const doc=await anxPdf(a);await saveFile(safe(a.sub==='ACTA'?'Acta Lubayd en blanco':'Registro en blanco - Anexo '+ANX[a.sub].n+' '+ANX[a.sub].t)+'.pdf',doc.output('blob'))}catch(e){console.error(e);toast('No se pudo generar el PDF.')}finally{b.disabled=false;b.textContent=old}});
   app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>prevPdf([b.dataset.pt],+b.dataset.k,b));
   app.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const m=PMODS().find(x=>x.id===b.dataset.pm);prevPdf(m.l.map(t=>t.id),+b.dataset.k,b,m.t)});
 }
