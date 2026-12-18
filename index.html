@@ -593,7 +593,7 @@ function anxRender(){
   if(A.step==='form'&&A.sub==='ACTA'){
     app.innerHTML=`<div class="kiosk">${head('Acta de reunión')}<section class="card"><h2>Acta de reunión</h2>
       <div class="decl" style="font-size:15px"><b>${esc(t.tit)}</b><br>Asisten por la empresa: ${esc(t.asiste)}<br>Fecha: se carga sola cuando tocás «Terminar y enviar».</div>
-      <p class="muted">El acta sale en una sola hoja. Los primeros ${ACTA_FREE} renglones quedan en blanco para escribir a mano los temas tratados; desde el renglón ${ACTA_FREE+1} va un participante por renglón (máximo ${ACTA_MAX}).</p></section>
+      <p class="muted">El acta sale en una sola hoja. Los participantes se cargan de abajo hacia arriba: el primero va en el último renglón, el segundo en el de arriba, y así (máximo ${ACTA_MAX}). Los renglones de arriba quedan en blanco para escribir a mano los temas tratados.</p></section>
     <section class="card"><h2>Participantes</h2><p class="muted">Cada participante carga su nombre completo, cédula y cargo, y firma por separado.</p><div id="aParts"></div>
       <button type="button" class="btn" id="aAdd" style="margin-top:12px">+ Agregar participante</button></section>
     <section class="card"><div id="aErr"></div><button class="btn pri big" id="aFin">Terminar y enviar</button>
@@ -681,11 +681,11 @@ function pdfActa(doc,a){const t=ANX.ACTA,L=22,W=166,blank=!!a.blank;let y=12;
   y=50;doc.rect(L,y,W,6);doc.setFont('times','bold');doc.setFontSize(10.5);doc.text('OBSERVACIONES',L+W/2,y+4.3,{align:'center'});y+=6;
   doc.setFont('times','normal');doc.setFontSize(10);const ol=doc.splitTextToSize(t.obs.join('\n'),W-3);const oh=ol.length*4.3+2.4;doc.rect(L,y,W,oh);ol.forEach((l,k)=>doc.text(l,L+1.5,y+4.2+k*4.3));y+=oh;
   const RH=8.6,C=[70,30,36,30],ps=blank?[]:a.parts.slice(0,ACTA_MAX);
-  for(let r=0;r<ACTA_ROWS;r++){doc.rect(L,y,W,RH);const p=r>=ACTA_FREE?ps[r-ACTA_FREE]:null;
+  const top=ACTA_ROWS-ps.length;for(let r=0;r<ACTA_ROWS;r++){doc.rect(L,y,W,RH);const p=r>=top?ps[ACTA_ROWS-1-r]:null;
     if(p){let x=L;C.slice(0,-1).forEach(w=>{x+=w;doc.line(x,y,x,y+RH)});
-      if(r===ACTA_FREE){doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(110,110,110);let xx=L;['Nombre completo','Cédula','Cargo','Firma'].forEach((h,i)=>{doc.text(h,xx+1,y+2.2);xx+=C[i]});doc.setTextColor(0)}
+      if(r===top){doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(110,110,110);let xx=L;['Nombre completo','Cédula','Cargo','Firma'].forEach((h,i)=>{doc.text(h,xx+1,y+2.2);xx+=C[i]});doc.setTextColor(0)}
       const fit=(txt,x,w)=>{doc.setFont('times','normal');doc.setFontSize(10);if(doc.getTextWidth(txt)<=w-2.5){doc.text(txt,x+1.5,y+6.4);return}
-        doc.setFontSize(8);const ls=doc.splitTextToSize(txt,w-2.5).slice(0,2);ls.forEach((l,k)=>doc.text(l,x+1.5,y+(ls.length>1?4.6:6.2)+k*3.1))};
+        doc.setFontSize(8);const ls=doc.splitTextToSize(txt,w-2.5).slice(0,2);ls.forEach((l,k)=>doc.text(l,x+1.5,y+(ls.length>1?5.0:6.2)+k*2.95))};
       fit(p.nombre,L,C[0]);fit(String(p.ci),L+C[0],C[1]);fit(p.rol,L+C[0]+C[1],C[2]);
       if(isSig(p.firma))doc.addImage(p.firma,'PNG',L+W-C[3]+7.5,y+0.6,22.2,7.4)}
     y+=RH}
