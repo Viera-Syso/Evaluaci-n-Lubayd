@@ -205,7 +205,7 @@ function render(){
 function renderStart(app){
   const hoy=today(),s=sesiones.filter(x=>x.fecha===hoy).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
   if(local){
-    const M=[{id:'00',tm:INDS.map(t=>t.id),t:'Módulo 00 · Inducción',d:'Para operarios nuevos que ingresan a la empresa. '+INDS.length+' evaluaciones.',pin:'IND'},{id:'01',tm:TEMAS.map(t=>t.id),t:'Módulo 01 · Capacitaciones',d:TEMAS.length+' temas: '+TEMAS.map(t=>t.short).join(', ')+'.'},{id:'TM',tm:TMS.map(t=>t.id),t:'Tutoría manuales',d:TMS.length+' evaluaciones para trabajadores manuales: enchapado y pintado de rolos.',pin:'TM'},{id:'TC',tm:TCS.map(t=>t.id),t:'Tutoría capataz',d:TCS.length+' evaluaciones para capataces: liderazgo en seguridad, AST, control del frente y emergencias.',pin:'TC'},{id:'KAP',tm:[KAP.id],t:'KAPANY',d:'Ajuste de antenas en torre de 100 m, Cerros de Amaro. Detención de la tarea por condiciones inseguras.',pin:'KAP'},{id:'ANX',t:'ANEXOS',d:'Registros de campo del Plan de Seguridad de la torre de Cerros de Amaro (Kapany): chequeo previo al ascenso y detención de tarea.',pin:'ANX'}];
+    const M=[{id:'00',tm:INDS.map(t=>t.id),t:'Módulo 00 · Inducción',d:'Para operarios nuevos que ingresan a la empresa. '+INDS.length+' evaluaciones.',pin:'IND'},{id:'01',tm:TEMAS.map(t=>t.id),t:'Módulo 01 · Capacitaciones',d:TEMAS.length+' temas: '+TEMAS.map(t=>t.short).join(', ')+'.'},{id:'TM',tm:TMS.map(t=>t.id),t:'Tutoría manuales',d:TMS.length+' evaluaciones para trabajadores manuales: enchapado y pintado de rolos.',pin:'TM'},{id:'TC',tm:TCS.map(t=>t.id),t:'Tutoría capataz',d:TCS.length+' evaluaciones para capataces: liderazgo en seguridad, AST, control del frente y emergencias.',pin:'TC'},{id:'KAP',tm:[KAP.id],t:'KAPANY',d:'Ajuste de antenas en torre de 100 m, Cerros de Amaro. Detención de la tarea por condiciones inseguras.',pin:'KAP'},{id:'ANX',t:'ANEXOS',d:'Registros de campo del Plan de Seguridad de la torre de Cerros de Amaro (Kapany): chequeo previo al ascenso y detención de tarea.',pin:'ANX'},{id:'ACT',t:'Acta de reunión',d:'Reunión anual sobre la gestión anual de seguridad. Los participantes firman en este celular.'}];
     app.innerHTML=`<section class="card center" style="padding-block:36px">
     <h2 style="font-size:clamp(26px,5vw,34px)">Evaluación de capacitación</h2>
     <p class="muted" style="margin:12px 0 22px">${esc(fmtF(hoy))} · Elegí lo que te indicó el instructor.</p>
@@ -214,7 +214,7 @@ function renderStart(app){
   </section>
   <div class="center" style="margin-top:36px"><button class="btn ghost sm" id="bPrev">Instructor</button></div>`;
     $('#bPrev').onclick=async()=>{if(!await indPin('ADM'))return;unlocked=true;view='prev';render();scrollTo(0,0)};
-    app.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const m=M.find(x=>x.id===b.dataset.m),id='local-'+m.id;if(m.pin&&!await indPin(m.pin))return;if(m.id==='ANX')return anxStart();
+    app.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const m=M.find(x=>x.id===b.dataset.m),id='local-'+m.id;if(m.pin&&!await indPin(m.pin))return;if(m.id==='ANX')return anxStart();if(m.id==='ACT'){view='kiosk';return anxNew('ACTA')}
       if(!sesiones.some(x=>x.id===id))sesiones.push({id,temas:m.tm,horas:{},fecha:hoy,lugar:'',ts:Date.now()});startKiosk(id,null,'home')});
     return}
   const tm=s?temasOf(s):TEMAS.map(t=>t.id);
@@ -523,7 +523,9 @@ const ANX_ROLES=['Encargado de cuadrilla','Trabajador en altura 1','Trabajador e
 const ANX={ANX2:{id:'ANX2',n:2,t:'Chequeo previo al ascenso',cap:'Anexo 2 - Chequeo previo al ascenso',intro:'Se completa en la base, cada día de trabajo. Si un punto queda en «No» o «NA», es obligatorio dejar observaciones.',
   items:['Pronóstico revisado: viento menor a 25 km/h, sin lluvia ni tormenta en la ventana de trabajo','Viento medido en la base menor a 25 km/h','Confirmación escrita del apagado de sectores (nombre y hora)','PID vigente disponible','Estado de la línea de vida verificado y método definido: A (línea de vida) o B (doble cabo)','Dos trabajadores habilitados en altura, con examen psicofísico vigente','Kit de rescate armado y al menos un trabajador en altura habilitado en rescate','Arneses, cabos, absorbedores y conectores inspeccionados','Dispositivo anticaída compatible con la línea de vida, prueba de bloqueo hecha','Radios probadas, código de alto acordado','Herramientas con cordón de retención','Zona de exclusión señalizada','Vehículo en dirección de salida, botiquín y extintor','Teléfonos de emergencia y ruta al centro asistencial confirmados','Charla previa hecha, con asistencia registrada'],
   ph:{1:'Ej.: viento medido 15 km/h',2:'Nombre de quien confirmó y hora',4:'Método: A (línea de vida) o B (doble cabo)'}},
-  ANX3:{id:'ANX3',n:3,t:'Detención de tarea',cap:'Anexo 3 - Detención de tarea',intro:'Se completa cada vez que se detiene la tarea, aunque la detención dure pocos minutos.'}};
+  ANX3:{id:'ANX3',n:3,t:'Detención de tarea',cap:'Anexo 3 - Detención de tarea',intro:'Se completa cada vez que se detiene la tarea, aunque la detención dure pocos minutos.'},
+  ACTA:{id:'ACTA',t:'Acta de reunión',tit:'Reunión anual sobre la gestión anual de seguridad.',cap:'Acta de reunion anual sobre la gestion anual de seguridad',asiste:'Ing. Tec. Prev. Geanfranco Silva',obs:['Acta de reunión de seguridad con el personal de Lubayd SA.','Se generó espacio para detallar las fortalezas y debilidades que se detecten en el ámbito de seguridad y salud en el trabajo.'],intro:'Completá los participantes y que cada uno firme en este celular.'}};
+const ACTA_ROWS=24,ACTA_FREE=10,ACTA_MAX=ACTA_ROWS-ACTA_FREE,LUBL='data:image/png;base64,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';
 const ANX3_F=[{k:'fh',l:'Fecha y hora de la detención',ty:'dt'},{k:'quien',l:'Quién la detuvo',ty:'text',ph:'Nombre de quien detuvo la tarea'},
   {k:'causa',l:'Causa',ty:'sel',o:['Clima','Torre','Equipo','Radiofrecuencia','Personas','Cambio de tarea','Otra']},{k:'situ',l:'Situación del personal en altura',ty:'sel',o:['Esperó conectado','Descendió']},
   {k:'med',l:'Medidas tomadas',ty:'area',ph:'Qué se hizo al detener la tarea'},{k:'ver',l:'Verificación antes de reanudar',ty:'area',ph:'Ej.: viento medido en la base 18 km/h durante 15 minutos'},
@@ -539,28 +541,29 @@ const anxDirty=()=>A&&A.step==='form'&&(A.parts.length||(A.chk||[]).some(x=>x!=n
 async function anxExit(toMenu){
   if(A.step==='form'&&anxDirty()&&!await ask('¿Salir? Lo que cargaste en este registro no se guarda.','Salir'))return;
   if(A.step==='listo'&&A.envio!=='ok'&&!await ask('El registro todavía no llegó al instructor. ¿Ya descargaste el PDF? Si salís, no se puede recuperar.','Salir'))return;
-  if(toMenu){A={step:'menu'};anxRender();scrollTo(0,0);return}
+  if(toMenu){if(A.sub==='ACTA')return anxNew('ACTA');A={step:'menu'};anxRender();scrollTo(0,0);return}
   A=null;view='home';render();scrollTo(0,0)}
 const anxNo=a=>a.chk.filter(x=>x===false).length;
 function anxBan(){if(A.sub!=='ANX2')return'';const no=anxNo(A),falta=A.chk.filter(x=>x==null).length;
   return no?`<div class="nosube">${no===1?'1 punto':no+' puntos'} en «No»<small>Dejá las observaciones en cada punto en «No».</small></div>`:falta?`<div class="decl center" style="margin:10px 0">Faltan ${falta} ${falta===1?'punto':'puntos'} por marcar.</div>`:`<div class="sisube">Sin puntos en «No»<small>Todos los puntos en «Sí» o «NA».</small></div>`}
 function anxParts(){const el=$('#aParts');if(!el)return;setTimeout(()=>A&&A.reErr&&A.reErr(),0);
-  el.innerHTML=A.parts.length?`<table class="stack"><thead><tr><th>Nombre</th><th>CI</th><th>Rol</th><th>Firma</th><th></th></tr></thead><tbody>${A.parts.map((p,i)=>`<tr><td><b>${esc(p.nombre)}</b></td><td>${esc(p.ci)}</td><td>${esc(p.rol)}</td><td>${p.firma?`<img class="sig" src="${p.firma}" alt="Firma de ${esc(p.nombre)}">`:`<span class="bad">Falta firmar</span>`}</td><td><div class="acts"><button type="button" class="btn sm${p.firma?'':' pri'}" data-sg="${i}">${p.firma?'Volver a firmar':'Firmar'}</button><button type="button" class="btn sm ghost danger" data-rm="${i}">Quitar</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Todavía no hay participantes. Tocá «Agregar participante».</div>';
+  el.innerHTML=A.parts.length?`<table class="stack"><thead><tr><th>Nombre</th><th>CI</th><th>${A.sub==='ACTA'?'Cargo':'Rol'}</th><th>Firma</th><th></th></tr></thead><tbody>${A.parts.map((p,i)=>`<tr><td><b>${esc(p.nombre)}</b></td><td>${esc(p.ci)}</td><td>${esc(p.rol)}</td><td>${p.firma?`<img class="sig" src="${p.firma}" alt="Firma de ${esc(p.nombre)}">`:`<span class="bad">Falta firmar</span>`}</td><td><div class="acts"><button type="button" class="btn sm${p.firma?'':' pri'}" data-sg="${i}">${p.firma?'Volver a firmar':'Firmar'}</button><button type="button" class="btn sm ghost danger" data-rm="${i}">Quitar</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Todavía no hay participantes. Tocá «Agregar participante».</div>';
   el.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const p=A.parts[+b.dataset.sg];anxSign('Firma de '+p.nombre,p.rol+' · CI '+p.ci,f=>{p.firma=f;anxParts()})});
   el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const p=A.parts[+b.dataset.rm];if(await ask(`¿Quitar a ${p.nombre} de este registro?`,'Quitar',true)){A.parts.splice(+b.dataset.rm,1);anxParts()}})}
-function anxAdd(){
-  $('#modal').innerHTML=`<div class="modal"><form class="card" id="fAp"><h2>Agregar participante</h2><p class="muted">Cargá los datos y después la persona firma.</p><div class="grid">
+function anxAdd(){const ac=A.sub==='ACTA';if(ac&&A.parts.length>=ACTA_MAX){toast(`El acta entra en una hoja: máximo ${ACTA_MAX} participantes.`);return}
+  $('#modal').innerHTML=`<div class="modal"><form class="card" id="fAp"><h2>Agregar participante</h2><p class="muted">Cargá los datos y después la persona firma.${ac?` Lugar ${A.parts.length+1} de ${ACTA_MAX}.`:''}</p><div class="grid">
     <label class="f" style="grid-column:1/-1">Nombre y apellido<input id="apN" autocomplete="off" required></label>
     <label class="f">Cédula de identidad<input id="apC" inputmode="numeric" autocomplete="off" required></label>
-    <label class="f">Rol<select id="apR" required><option value="">Elegí el rol</option>${ANX_ROLES.map(r=>`<option>${esc(r)}</option>`).join('')}</select></label>
+    ${ac?`<label class="f">Cargo<input id="apR" autocomplete="off" required placeholder="Ej.: operario, capataz, director"></label>`:`<label class="f">Rol<select id="apR" required><option value="">Elegí el rol</option>${ANX_ROLES.map(r=>`<option>${esc(r)}</option>`).join('')}</select></label>`}
     <label class="f" id="apOw" style="grid-column:1/-1;display:none">¿Qué rol?<input id="apO" autocomplete="off" placeholder="Ej.: ayudante en la base"></label></div>
     <p class="muted" id="apW" style="color:var(--bad)"></p>
     <div class="row" style="margin-top:8px"><button class="btn pri" type="submit">Seguir a la firma →</button><button class="btn ghost" type="button" id="apX">Cancelar</button></div></form></div>`;
   $('#apN').focus();$('#apX').onclick=()=>{$('#modal').innerHTML=''};
   $('#apR').onchange=()=>{$('#apOw').style.display=$('#apR').value==='Otro'?'':'none'};
-  $('#fAp').onsubmit=e=>{e.preventDefault();const nombre=$('#apN').value.trim(),ci=$('#apC').value.trim(),r=$('#apR').value,o=$('#apO').value.trim(),w=$('#apW');
+  $('#fAp').onsubmit=e=>{e.preventDefault();const nombre=$('#apN').value.trim(),ci=$('#apC').value.trim(),r=$('#apR').value.trim(),o=$('#apO').value.trim(),w=$('#apW');
     if(nombre.split(/\s+/).length<2){w.textContent='Escribí nombre y apellido.';return}
     if(!/\d/.test(ci)){w.textContent='Escribí el número de cédula.';return}
+    if(!r){w.textContent=ac?'Escribí el cargo.':'Elegí el rol.';return}
     if(A.parts.some(p=>p.ci.replace(/\D/g,'')===ci.replace(/\D/g,''))){w.textContent='Esa cédula ya está en la lista de participantes.';return}
     const p={nombre,ci,rol:r==='Otro'&&o?'Otro: '+o:r,firma:null};A.parts.push(p);$('#modal').innerHTML='';anxParts();
     anxSign('Firma de '+p.nombre,p.rol+' · CI '+p.ci,f=>{p.firma=f;anxParts()})}}
@@ -572,14 +575,14 @@ function anxSign(tit,sub,cb){
   $('#sgCl').onclick=()=>pad.clear();$('#sgX').onclick=close;$('#sgOk').onclick=()=>{const f=pad.data();close();cb(f)}}
 function anxCheck(){const e=[];
   if(A.sub==='ANX2'){A.chk.forEach((x,i)=>{if(x==null)e.push(`Punto ${i+1}: marcá «Sí», «No» o «NA».`);else if(x!==true&&!A.obs[i])e.push(`Punto ${i+1}: está en «${x==='na'?'NA':'No'}», dejá las observaciones.`)})}
-  else{const d=A.d;if(!d.fh)e.push('Falta la fecha y hora de la detención.');if(!d.quien)e.push('Falta quién detuvo la tarea.');if(!d.causa)e.push('Elegí la causa.');if(!d.situ)e.push('Elegí la situación del personal en altura.');if(!d.med)e.push('Faltan las medidas tomadas.');
+  else if(A.sub==='ANX3'){const d=A.d;if(!d.fh)e.push('Falta la fecha y hora de la detención.');if(!d.quien)e.push('Falta quién detuvo la tarea.');if(!d.causa)e.push('Elegí la causa.');if(!d.situ)e.push('Elegí la situación del personal en altura.');if(!d.med)e.push('Faltan las medidas tomadas.');
     if(!d.re)e.push('Indicá si se reanudó o se reprogramó.');else if(!d.reH)e.push('Falta la hora de reanudación o reprogramación.');
     if(d.re==='Se reanudó'){if(!d.ver)e.push('Falta la verificación antes de reanudar.');if(!d.aut)e.push('Falta el nombre de quien autorizó la reanudación.');if(!d.autF)e.push('Falta la firma de quien autorizó la reanudación.')}}
   if(!A.parts.length)e.push('Agregá al menos un participante.');
   A.parts.forEach(p=>{if(!p.firma)e.push(`Falta la firma de ${p.nombre}.`)});return e}
 function anxRender(){
   const app=$('#app');$('#modal').innerHTML='';
-  const head=lab=>`<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="pill">${esc(lab)}</span><div class="row">${A.step!=='menu'?`<button class="btn ghost sm" id="aM">← Anexos</button>`:''}<button class="btn ghost sm" id="aX">${A.step==='listo'?'Terminar':'Salir'}</button></div></div>`;
+  const head=lab=>`<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="pill">${esc(lab)}</span><div class="row">${A.step!=='menu'&&A.sub!=='ACTA'?`<button class="btn ghost sm" id="aM">← Anexos</button>`:''}<button class="btn ghost sm" id="aX">${A.step==='listo'?'Terminar':'Salir'}</button></div></div>`;
   const enc=`<div class="decl" style="font-size:14px">${ANX_ENCP.map((x,i)=>i?esc(x):`<b>${esc(x)}</b>`).join('<br>')}</div>`;
   const bind=()=>{$('#aX').onclick=()=>anxExit(false);if($('#aM'))$('#aM').onclick=()=>anxExit(true)};
   if(A.step==='menu'){
@@ -587,6 +590,22 @@ function anxRender(){
       <div style="display:grid;gap:14px;margin-top:6px">${['ANX2','ANX3'].map((k,i)=>`<button class="btn pri big" data-sub="${k}" style="text-align:left;line-height:1.3"><b style="display:block">${i+1}) ${esc(ANX[k].t)} (Anexo ${ANX[k].n}) →</b><span style="font-size:14px;font-weight:400">${esc(ANX[k].intro)}</span></button>`).join('')}</div></section></div>`;
     app.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>anxNew(b.dataset.sub));bind();return}
   const t=ANX[A.sub];
+  if(A.step==='form'&&A.sub==='ACTA'){
+    app.innerHTML=`<div class="kiosk">${head('Acta de reunión')}<section class="card"><h2>Acta de reunión</h2>
+      <div class="decl" style="font-size:15px"><b>${esc(t.tit)}</b><br>Asisten por la empresa: ${esc(t.asiste)}<br>Fecha: se carga sola cuando tocás «Terminar y enviar».</div>
+      <p class="muted">El acta sale en una sola hoja. Los primeros ${ACTA_FREE} renglones quedan en blanco para escribir a mano los temas tratados; desde el renglón ${ACTA_FREE+1} va un participante por renglón (máximo ${ACTA_MAX}).</p></section>
+    <section class="card"><h2>Participantes</h2><p class="muted">Cada participante carga su nombre completo, cédula y cargo, y firma por separado.</p><div id="aParts"></div>
+      <button type="button" class="btn" id="aAdd" style="margin-top:12px">+ Agregar participante</button></section>
+    <section class="card"><div id="aErr"></div><button class="btn pri big" id="aFin">Terminar y enviar</button>
+      <p class="muted">Al terminar se registra la fecha, se envía el acta al instructor y podés descargar el PDF.</p></section></div>`;
+    anxParts();$('#aAdd').onclick=anxAdd;
+    const errs=e=>`<div class="exp" style="margin:0 0 12px"><b>Antes de terminar:</b><ul style="margin:6px 0 0;padding-left:20px">${e.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    const reErr=()=>{const el=$('#aErr');if(el&&el.innerHTML){const e=anxCheck();el.innerHTML=e.length?errs(e):''}};A.reErr=reErr;
+    $('#aFin').onclick=async()=>{const e=anxCheck(),el=$('#aErr');
+      if(e.length){el.innerHTML=errs(e);el.scrollIntoView({block:'center'});return}
+      el.innerHTML='';if(!await ask('¿Terminar y enviar el acta? Después no se puede modificar.','Terminar y enviar'))return;
+      A.ts=Date.now();A.step='listo';anxRender();scrollTo(0,0);anxSend()};
+    bind();return}
   if(A.step==='form'){
     const d=A.d,ctl=f=>f.ty==='dt'?`<input type="datetime-local" data-k="fh" value="${esc(d.fh)}">`:f.ty==='text'?`<input data-k="${f.k}" autocomplete="off" placeholder="${esc(f.ph||'')}" value="${esc(d[f.k]||'')}">`
       :f.ty==='sel'?`<select data-k="${f.k}"><option value="">Elegí una opción</option>${f.o.map(o=>`<option${d[f.k]===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`
@@ -622,25 +641,26 @@ function anxRender(){
       A.ts=Date.now();A.step='listo';anxRender();scrollTo(0,0);anxSend()};
     bind();return}
   const r=anxItem(A),no=A.sub==='ANX2'&&!r.aprobado;
-  app.innerHTML=`<div class="kiosk">${head('Terminado')}<section class="card"><p class="muted center">Registro terminado: ${esc(t.t)} (Anexo ${t.n}) · ${esc(r.fecha)} ${esc(r.hora)}</p>
-    ${A.sub==='ANX2'?(no?`<div class="nosube">${anxNo(A)===1?'1 punto':anxNo(A)+' puntos'} en «No»<small>Quedó registrado con sus observaciones.</small></div>`:`<div class="sisube">Sin puntos en «No»<small>Todos los puntos en «Sí» o «NA».</small></div>`):`<div class="decl">Causa: <b>${esc(A.d.causa)}</b> · ${esc(A.d.situ)}<br>${esc(anxRe(A.d))}</div>`}
+  app.innerHTML=`<div class="kiosk">${head('Terminado')}<section class="card"><p class="muted center">${A.sub==='ACTA'?'Acta terminada':'Registro terminado: '+esc(t.t)+' (Anexo '+t.n+')'} · ${esc(r.fecha)} ${esc(r.hora)}</p>
+    ${A.sub==='ANX2'?(no?`<div class="nosube">${anxNo(A)===1?'1 punto':anxNo(A)+' puntos'} en «No»<small>Quedó registrado con sus observaciones.</small></div>`:`<div class="sisube">Sin puntos en «No»<small>Todos los puntos en «Sí» o «NA».</small></div>`):A.sub==='ACTA'?`<div class="decl"><b>${esc(t.tit)}</b><br>${A.parts.length} ${A.parts.length===1?'participante':'participantes'} con su firma.</div>`:`<div class="decl">Causa: <b>${esc(A.d.causa)}</b> · ${esc(A.d.situ)}<br>${esc(anxRe(A.d))}</div>`}
     <p class="muted">Participantes: ${A.parts.map(p=>esc(p.nombre)).join(', ')}.</p>
     <div class="decl center" style="margin:0 0 16px">${A.envio==='ok'?(A.sinConf?'<b class="ok">✓ El registro se envió al instructor.</b>':'<b class="ok">✓ El registro le llegó al instructor.</b>'):A.envio==='error'?'<b class="bad">No se pudo enviar al instructor.</b><br>Revisá tu conexión y tocá «Reintentar envío». Si sigue sin funcionar, descargá el PDF y mandalo por WhatsApp.<br><span class="muted" style="font-size:12px">Detalle: '+esc(A.envioErr||'')+'</span><br><button type="button" class="btn sm" id="aRetry" style="margin-top:8px">Reintentar envío</button>':'Enviando el registro al instructor… No cierres la página.'}</div>
     <h3 class="center" style="margin:6px 0 10px">Descargá una copia</h3>
-    <div class="row" style="justify-content:center"><button class="btn pri" id="aDl">Registro (PDF)</button><button class="btn" id="aSh" style="border-color:#25D366">📲 Enviar PDF por WhatsApp</button></div>
-    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn big" id="aNew">Nuevo registro</button></div></section></div>`;
+    <div class="row" style="justify-content:center"><button class="btn pri" id="aDl">${A.sub==='ACTA'?'Acta (PDF)':'Registro (PDF)'}</button><button class="btn" id="aSh" style="border-color:#25D366">📲 Enviar PDF por WhatsApp</button></div>
+    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn big" id="aNew">${A.sub==='ACTA'?'Nueva acta':'Nuevo registro'}</button></div></section></div>`;
   $('#aNew').onclick=()=>anxExit(true);if($('#aRetry'))$('#aRetry').onclick=()=>anxSend();
   $('#aDl').onclick=()=>anxDownload(false,$('#aDl'));$('#aSh').onclick=()=>anxDownload(true,$('#aSh'));bind();
 }
 function anxItem(a){const t=ANX[a.sub],fecha=fmtF(dateOf(a.ts)),h=hora(a.ts);
+  if(a.sub==='ACTA')return{fecha,tema:'ACTA',capacitacion:t.cap+' - '+a.parts.length+' participantes',primer:1,puntaje:1,total:1,aprobado:true,intentos:1,hora:h};
   if(a.sub==='ANX2'){const tot=a.chk.length,si=tot-anxNo(a),ok=si===tot;return{fecha,tema:'ANX2',capacitacion:t.cap+' - '+(ok?'Sin puntos en No':(tot-si)+' en No'),primer:si,puntaje:si,total:tot,aprobado:ok,intentos:1,hora:h}}
   return{fecha,tema:'ANX3',capacitacion:`${t.cap} - Causa: ${a.d.causa} - ${a.d.re} ${a.d.reH}`.trim(),primer:1,puntaje:1,total:1,aprobado:true,intentos:1,hora:h}}
 const anxResp=a=>a.parts.find(p=>p.rol==='Encargado de cuadrilla')||a.parts[0];
-const anxName=a=>safe(`Anexo ${ANX[a.sub].n} ${ANX[a.sub].t} - Kapany - ${fmtF(dateOf(a.ts)).replace(/\//g,'-')} ${hora(a.ts).replace(':','.')}`)+'.pdf';
+const anxName=a=>a.sub==='ACTA'?safe(`Acta de reunion - ${fmtF(dateOf(a.ts)).replace(/\//g,'-')} ${hora(a.ts).replace(':','.')}`)+'.pdf':safe(`Anexo ${ANX[a.sub].n} ${ANX[a.sub].t} - Kapany - ${fmtF(dateOf(a.ts)).replace(/\//g,'-')} ${hora(a.ts).replace(':','.')}`)+'.pdf';
 async function anxPdf(a){await loadJS(JSPDF);const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});pdfAnx(doc,a);return doc}
 async function anxSend(){const a=A;if(!a||a.step!=='listo'||a.envio==='sending')return;a.envio='sending';if(A===a)anxRender();
   try{const doc=await anxPdf(a),pdf=doc.output('datauristring').split(',')[1],r=anxResp(a);
-    const body=JSON.stringify({nombre:r.nombre,ci:r.ci,empresa:'Kapany',items:[anxItem(a)],pdf});let res;
+    const body=JSON.stringify({nombre:r.nombre,ci:r.ci,empresa:a.sub==='ACTA'?'Lubayd':'Kapany',items:[anxItem(a)],pdf});let res;
     try{res=await fetch(ENVIO,{method:'POST',body})}catch(e1){await fetch(ENVIO,{method:'POST',mode:'no-cors',body});a.envio='ok';a.sinConf=true;if(A===a&&a.step==='listo')anxRender();return}
     const txt=await res.text();let j=null;try{j=JSON.parse(txt)}catch(_){throw new Error('respuesta '+res.status+': '+txt.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,120))}if(!j||!j.ok)throw new Error(j&&j.error||'envio');a.envio='ok'}
   catch(e){console.error(e);a.envio='error';a.envioErr=String(e&&e.message||e).slice(0,160)}
@@ -650,7 +670,27 @@ async function anxDownload(share,btn){const old=btn.textContent;btn.disabled=tru
   catch(e){if(e&&e.message==='lib')toast('No se pudo cargar el generador de documentos. Revisá la conexión.');else{console.error(e);toast('No se pudo generar el archivo.')}}
   finally{btn.disabled=false;btn.textContent=old}}
 /* PDF: Anexo 2 / Anexo 3 */
-function pdfAnx(doc,a){const t=ANX[a.sub],L=20,W=170,blank=!!a.blank,p0=doc.getNumberOfPages();let y=12;
+/* PDF: Acta de reunión (formato del cliente, una hoja) */
+function pdfActa(doc,a){const t=ANX.ACTA,L=22,W=166,blank=!!a.blank;let y=12;
+  doc.setDrawColor(0);doc.setTextColor(0);doc.setLineWidth(0.3);
+  doc.rect(L,y,30,19);doc.rect(L+30,y,101,19);doc.rect(L+131,y,35,19);doc.addImage(LUBL,'PNG',L+3.5,y+1.2,22.7,17);
+  doc.setFont('times','bold');doc.setFontSize(10.5);doc.text(t.tit,L+80.5,y+11,{align:'center'});
+  doc.setFont('times','italic');doc.setFontSize(10.5);doc.text('Fecha;',L+135,y+11);doc.setFont('times','normal');doc.text(blank?'   /    /':fmtF(dateOf(a.ts)),L+147,y+11);
+  y=38;doc.rect(L,y,W,6.5);doc.setFont('times','italic');doc.setFontSize(10.5);const lab='Asisten por la empresa:';doc.text(lab,L+2,y+4.6);const lw=doc.getTextWidth(lab);doc.setLineWidth(0.2);doc.line(L+2,y+5.2,L+2+lw,y+5.2);doc.setLineWidth(0.3);
+  doc.setFont('times','normal');doc.text(t.asiste,L+4+lw,y+4.6);
+  y=50;doc.rect(L,y,W,6);doc.setFont('times','bold');doc.setFontSize(10.5);doc.text('OBSERVACIONES',L+W/2,y+4.3,{align:'center'});y+=6;
+  doc.setFont('times','normal');doc.setFontSize(10);const ol=doc.splitTextToSize(t.obs.join('\n'),W-3);const oh=ol.length*4.3+2.4;doc.rect(L,y,W,oh);ol.forEach((l,k)=>doc.text(l,L+1.5,y+4.2+k*4.3));y+=oh;
+  const RH=8.6,C=[70,30,36,30],ps=blank?[]:a.parts.slice(0,ACTA_MAX);
+  for(let r=0;r<ACTA_ROWS;r++){doc.rect(L,y,W,RH);const p=r>=ACTA_FREE?ps[r-ACTA_FREE]:null;
+    if(p){let x=L;C.slice(0,-1).forEach(w=>{x+=w;doc.line(x,y,x,y+RH)});
+      if(r===ACTA_FREE){doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(110,110,110);let xx=L;['Nombre completo','Cédula','Cargo','Firma'].forEach((h,i)=>{doc.text(h,xx+1,y+2.2);xx+=C[i]});doc.setTextColor(0)}
+      const fit=(txt,x,w)=>{doc.setFont('times','normal');doc.setFontSize(10);if(doc.getTextWidth(txt)<=w-2.5){doc.text(txt,x+1.5,y+6.4);return}
+        doc.setFontSize(8);const ls=doc.splitTextToSize(txt,w-2.5).slice(0,2);ls.forEach((l,k)=>doc.text(l,x+1.5,y+(ls.length>1?4.6:6.2)+k*3.1))};
+      fit(p.nombre,L,C[0]);fit(String(p.ci),L+C[0],C[1]);fit(p.rol,L+C[0]+C[1],C[2]);
+      if(isSig(p.firma))doc.addImage(p.firma,'PNG',L+W-C[3]+7.5,y+0.6,22.2,7.4)}
+    y+=RH}
+  doc.setLineWidth(0.3);doc.line(L,284,L+W,284);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Página 1 de 1',L+W-2,289,{align:'right'})}
+function pdfAnx(doc,a){if(a.sub==='ACTA')return pdfActa(doc,a);const t=ANX[a.sub],L=20,W=170,blank=!!a.blank,p0=doc.getNumberOfPages();let y=12;
   const need=h=>{if(y+h>279){doc.addPage();y=16;return true}return false};
   doc.setDrawColor(0);doc.setTextColor(0);doc.setLineWidth(0.3);doc.rect(L,y,40,26);doc.rect(L+40,y,90,26);doc.rect(L+130,y,40,26);doc.line(L+130,y+13,L+170,y+13);
   doc.addImage(VNL,'PNG',L+3,y+8.7,34,8.6);
@@ -710,11 +750,11 @@ function renderPrev(app){
       </div></details>`).join('')}</details>`).join('')}
   <details class="card" style="padding-block:14px"><summary style="cursor:pointer;font-weight:800;font-size:19px">ANEXOS <span class="pill">2 registros de campo · Pide contraseña</span></summary>
     <p class="muted" style="margin:12px 0 6px">No son evaluaciones: la cuadrilla completa el registro, firman los participantes y te llega por correo. Código en el correo: ANX2 y ANX3.</p>
-    <div class="row" style="margin:8px 0"><button class="btn sm" data-anx="ANX2">⬇ Anexo 2 en blanco (PDF)</button><button class="btn sm" data-anx="ANX3">⬇ Anexo 3 en blanco (PDF)</button></div>
+    <div class="row" style="margin:8px 0"><button class="btn sm" data-anx="ANX2">⬇ Anexo 2 en blanco (PDF)</button><button class="btn sm" data-anx="ANX3">⬇ Anexo 3 en blanco (PDF)</button><button class="btn sm" data-anx="ACTA">⬇ Acta de reunión en blanco (PDF)</button></div>
     <details style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:700">Anexo 2 · ${esc(ANX.ANX2.t)}</summary><p class="muted">${esc(ANX.ANX2.intro)}</p><ol>${ANX.ANX2.items.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ol></details>
     <details style="border-top:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:700">Anexo 3 · ${esc(ANX.ANX3.t)}</summary><p class="muted">${esc(ANX.ANX3.intro)}</p><ol>${ANX3_F.map(f=>`<li style="margin:4px 0">${esc(f.l)}${f.o?': '+esc(f.o.join(', ')):''}</li>`).join('')}</ol></details></details>`;
   $('#pX').onclick=()=>{unlocked=false;view='home';render();scrollTo(0,0)};
-  app.querySelectorAll('[data-anx]').forEach(b=>b.onclick=async()=>{const old=b.textContent;b.disabled=true;b.textContent='Preparando…';try{const a={sub:b.dataset.anx,blank:true,parts:[]};const doc=await anxPdf(a);await saveFile(safe('Registro en blanco - Anexo '+ANX[a.sub].n+' '+ANX[a.sub].t)+'.pdf',doc.output('blob'))}catch(e){console.error(e);toast('No se pudo generar el PDF.')}finally{b.disabled=false;b.textContent=old}});
+  app.querySelectorAll('[data-anx]').forEach(b=>b.onclick=async()=>{const old=b.textContent;b.disabled=true;b.textContent='Preparando…';try{const a={sub:b.dataset.anx,blank:true,parts:[]};const doc=await anxPdf(a);await saveFile(safe(a.sub==='ACTA'?'Acta de reunion en blanco':'Registro en blanco - Anexo '+ANX[a.sub].n+' '+ANX[a.sub].t)+'.pdf',doc.output('blob'))}catch(e){console.error(e);toast('No se pudo generar el PDF.')}finally{b.disabled=false;b.textContent=old}});
   app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>prevPdf([b.dataset.pt],+b.dataset.k,b));
   app.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const m=PMODS().find(x=>x.id===b.dataset.pm);prevPdf(m.l.map(t=>t.id),+b.dataset.k,b,m.t)});
 }
